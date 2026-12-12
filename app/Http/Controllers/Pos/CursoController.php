@@ -8,6 +8,7 @@ use App\Enums\FormaPago;
 use App\Enums\Referido;
 use App\Enums\TipoDocumento;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pos\FiltrarVentasRequest;
 use App\Http\Requests\Pos\StoreCursoRequest;
 use App\Http\Requests\Pos\UpdateCursoRequest;
 use App\Models\CierreCaja;
@@ -24,15 +25,32 @@ use Inertia\Response;
 class CursoController extends Controller
 {
     /**
-     * Muestra los cursos de la sede, los más recientes primero.
+     * Muestra los cursos de la sede, los más recientes primero; sin fechas, todos. El resumen es
+     * siempre el de hoy, aunque se filtre otro rango.
      */
-    public function index(Request $request, Sede $sede): Response
+    public function index(FiltrarVentasRequest $request, Sede $sede): Response
     {
-        Gate::authorize('operar-sede', $sede);
+        $desde = $request->validated('desde');
+        $hasta = $request->validated('hasta');
+
+        $cursos = $sede->cursos()
+            ->when($desde, fn ($query) => $query->where('fecha', '>=', $desde))
+            ->when($hasta, fn ($query) => $query->where('fecha', '<=', $hasta))
+            ->orderByDesc('fecha')
+            ->orderByDesc('id')
+            ->get();
+        $deHoy = $sede->cursos()->whereDate('fecha', today(CierreCaja::ZONA_HORARIA))->get();
 
         return Inertia::render('Pos/Cursos/Index', [
             'sede' => $sede,
-            'cursos' => $this->sinPagoGestorParaSedes($request, $sede->cursos()->orderByDesc('fecha')->orderByDesc('id')->get()),
+            'desde' => $desde,
+            'hasta' => $hasta,
+            'cursos' => $this->sinPagoGestorParaSedes($request, $cursos),
+            'resumenHoy' => [
+                'cantidad' => $deHoy->count(),
+                'valor' => $deHoy->sum(fn (Curso $curso) => (float) $curso->valor_curso),
+                'con_descuento' => $deHoy->where('porcentaje_descuento', '>', 0)->count(),
+            ],
         ]);
     }
 
