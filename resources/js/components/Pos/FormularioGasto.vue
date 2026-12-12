@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import InputDinero from '@/components/InputDinero.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatearPesos } from '@/lib/formato';
 
 defineProps<{
     sedeId: number;
     fecha: string;
+    disponible: number;
 }>();
 </script>
 
@@ -25,6 +27,14 @@ defineProps<{
         >
             Registrar gasto
         </h3>
+        <p class="col-span-full text-sm text-muted-foreground">
+            Efectivo disponible para gastos:
+            <span class="font-heading font-bold text-foreground">{{
+                formatearPesos(disponible)
+            }}</span>
+            (ventas del día más el acumulado sin consignar; no incluye la base
+            de caja).
+        </p>
         <input type="hidden" name="fecha" :value="fecha" />
         <div class="col-span-full flex flex-col gap-2">
             <Label for="concepto" class="text-sm leading-[normal] font-semibold"
@@ -66,7 +76,7 @@ defineProps<{
             class="col-span-full flex justify-end border-t border-line-faint pt-3"
         >
             <Button
-                :disabled="processing"
+                :disabled="processing || disponible <= 0"
                 class="boton-plano h-12 rounded-full px-[26px] text-[15px] font-bold hover:bg-primary"
                 >Agregar gasto</Button
             >

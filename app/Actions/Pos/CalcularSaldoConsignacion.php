@@ -6,6 +6,7 @@ use App\Enums\EstadoCierre;
 use App\Models\CierreCaja;
 use App\Models\Consignacion;
 use App\Models\Sede;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 class CalcularSaldoConsignacion
@@ -64,6 +65,30 @@ class CalcularSaldoConsignacion
     }
 
     /**
+     * Efectivo con el que la sede puede pagar un gasto más en un día abierto: el del propio día más
+     * el acumulado sin consignar. No incluye la base de caja; si ya falta base, primero se repone.
+     */
+    public function disponibleParaGastos(Sede $sede, string $fecha): float
+    {
+        $cierre = CierreCaja::query()->where('sede_id', $sede->id)->whereDate('fecha', $fecha)->first();
+        $netoDelDia = $this->efectivoDelDia($sede, $fecha) - (float) $cierre?->gastos()->sum('valor_gasto');
+        $saldo = $this->saldoDe($sede);
+
+        // El saldo ya descuenta el faltante de este día si tiene gastos: sumar solo lo que le sobra.
+        return round($saldo + ($cierre?->gastos()->exists() ? max(0.0, $netoDelDia) : $netoDelDia), 2);
+    }
+
+    /**
+     * Ventas en efectivo de un día menos lo que se pagó a los gestores.
+     */
+    private function efectivoDelDia(Sede $sede, CarbonInterface|string $fecha): float
+    {
+        $resumen = $this->resumirCaja->ejecutar($sede, $fecha);
+
+        return (float) $resumen['valor_efectivo_ventas'] - (float) $resumen['valor_pago_gestores'];
+    }
+
+    /**
      * Lo que los gastos de los días abiertos exceden el efectivo de su propio día: ese dinero ya
      * salió del acumulado aunque el día no se haya cerrado.
      *
@@ -80,11 +105,9 @@ class CalcularSaldoConsignacion
             ->whereHas('gastos')
             ->get()
             ->groupBy('sede_id')
-            ->map(fn (Collection $cierres): float => $cierres->sum(function (CierreCaja $cierre): float {
-                $resumen = $this->resumirCaja->ejecutar($cierre->sede, $cierre->fecha);
-                $efectivoDelDia = (float) $resumen['valor_efectivo_ventas'] - (float) $resumen['valor_pago_gestores'];
-
-                return max(0.0, round((float) $cierre->getAttribute('gastos_sum_valor_gasto') - $efectivoDelDia, 2));
-            }));
+            ->map(fn (Collection $cierres): float => $cierres->sum(fn (CierreCaja $cierre): float => max(
+                0.0,
+                round((float) $cierre->getAttribute('gastos_sum_valor_gasto') - $this->efectivoDelDia($cierre->sede, $cierre->fecha), 2),
+            )));
     }
 }

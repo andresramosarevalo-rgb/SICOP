@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pos;
 
+use App\Actions\Pos\CalcularSaldoConsignacion;
 use App\Actions\Pos\CerrarCajaDelDia;
 use App\Actions\Pos\ReabrirCajaDelDia;
 use App\Actions\Pos\ResumirCajaDelDia;
@@ -20,7 +21,7 @@ class CierreCajaController extends Controller
     /**
      * Muestra el resumen de caja de la sede en un día; sin fecha, el de hoy.
      */
-    public function show(ConsultarCierreRequest $request, Sede $sede, ResumirCajaDelDia $resumirCaja, ReabrirCajaDelDia $reabrirCaja): Response
+    public function show(ConsultarCierreRequest $request, Sede $sede, ResumirCajaDelDia $resumirCaja, ReabrirCajaDelDia $reabrirCaja, CalcularSaldoConsignacion $calcularSaldo): Response
     {
         $fecha = $request->validated('fecha') ?? today()->toDateString();
 
@@ -42,6 +43,7 @@ class CierreCajaController extends Controller
             'valorGastos' => $valorGastos,
             'valorEfectivoEsperado' => (float) $resumen['valor_base_caja'] + (float) $resumen['valor_efectivo_ventas'] - (float) $resumen['valor_pago_gestores'] - $valorGastos,
             'estaCerrado' => $cierre?->estaCerrado() ?? false,
+            'valorDisponibleParaGastos' => $cierre?->estaCerrado() ? 0 : max(0.0, $calcularSaldo->disponibleParaGastos($sede, $fecha)),
             'cierre' => $cierre?->estaCerrado() ? $cierre->load('cerradoPor:id,name') : null,
             'yaSeConsigno' => $cierre?->estaCerrado() ? $reabrirCaja->yaSeConsigno($cierre) : false,
         ]);

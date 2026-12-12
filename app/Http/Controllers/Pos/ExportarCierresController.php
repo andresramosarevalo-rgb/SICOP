@@ -24,7 +24,7 @@ class ExportarCierresController extends Controller
                 'Fecha', 'Sede', 'Ciudad', 'Estado', 'Base de caja', 'Ventas en efectivo', 'Pago a gestores', 'Gastos',
                 'Efectivo esperado', 'Efectivo contado', 'Diferencia en efectivo', 'Ventas en datáfono',
                 'Reportado en datáfono', 'Diferencia en datáfono', 'Ventas en QR', 'Reportado en QR',
-                'Diferencia en QR', 'A consignar', 'Justificación', 'Cerrado por', 'Cerrado el',
+                'Diferencia en QR', 'A consignar', 'Faltante del día', 'Justificación', 'Cerrado por', 'Cerrado el',
             ],
             $consultarCierres->ejecutar($fecha, $request->user())->map(function (array $fila) use ($fecha): array {
                 $cierre = $fila['cierre'];
@@ -48,7 +48,8 @@ class ExportarCierresController extends Controller
                     $numero($cierre?->valor_ventas_qr),
                     $numero($cierre?->valor_reportado_qr),
                     $numero($cierre?->valor_diferencia_qr),
-                    $numero($cierre?->valor_a_consignar),
+                    $cierre === null ? null : max(0.0, (float) $cierre->valor_a_consignar),
+                    $cierre === null ? null : max(0.0, -(float) $cierre->valor_a_consignar),
                     $cierre?->justificacion,
                     $cierre?->cerradoPor?->name,
                     $cierre?->cerrado_en?->format('Y-m-d H:i'),

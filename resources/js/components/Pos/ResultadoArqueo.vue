@@ -24,7 +24,20 @@ defineProps<{
                 <dd
                     class="mt-1.5 font-heading text-2xl leading-[normal] font-extrabold"
                 >
-                    {{ formatearPesos(cierre.valor_a_consignar) }}
+                    {{
+                        formatearPesos(
+                            Math.max(0, Number(cierre.valor_a_consignar)),
+                        )
+                    }}
+                </dd>
+                <dd
+                    v-if="Number(cierre.valor_a_consignar) < 0"
+                    class="mt-1.5 text-sm text-warning"
+                >
+                    Faltaron
+                    {{ formatearPesos(-Number(cierre.valor_a_consignar)) }}: se
+                    descuentan del acumulado de la sede o, si no alcanza, de la
+                    base de caja.
                 </dd>
             </div>
             <div

@@ -85,7 +85,15 @@ defineProps<{
                 <dd
                     class="mt-1 font-heading text-[26px] leading-[normal] font-extrabold"
                 >
-                    {{ formatearPesos(valorEfectivoEsperado) }}
+                    {{ formatearPesos(Math.max(0, valorEfectivoEsperado)) }}
+                </dd>
+                <dd
+                    v-if="valorEfectivoEsperado < 0"
+                    class="mt-1 text-sm text-warning"
+                >
+                    Los pagos del día superaron su efectivo y la base en
+                    {{ formatearPesos(-valorEfectivoEsperado) }}, que salen del
+                    acumulado sin consignar.
                 </dd>
             </div>
         </dl>
