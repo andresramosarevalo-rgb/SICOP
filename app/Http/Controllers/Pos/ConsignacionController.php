@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Pos;
 
+use App\Actions\Pos\CalcularSaldoConsignacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pos\StoreConsignacionRequest;
-use App\Models\CierreCaja;
 use App\Models\Consignacion;
+use App\Models\Sede;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -17,9 +20,10 @@ use Throwable;
 class ConsignacionController extends Controller
 {
     /**
-     * Registra la consignación del efectivo de un día cerrado, con su comprobante. Solo hay una por día.
+     * Registra la consignación de todo o parte del efectivo acumulado de la sede, con su comprobante.
+     * El saldo se revisa con la sede bloqueada para que dos consignaciones a la vez no lo superen.
      */
-    public function store(StoreConsignacionRequest $request, CierreCaja $cierre): RedirectResponse
+    public function store(StoreConsignacionRequest $request, Sede $sede, CalcularSaldoConsignacion $calcularSaldo): RedirectResponse
     {
         $datos = $request->validated();
         $soporte = $request->file('soporte');
@@ -27,14 +31,23 @@ class ConsignacionController extends Controller
         $rutaSoporte = $soporte->store('soportes-consignacion') ?: throw new RuntimeException('No se pudo guardar el soporte.');
 
         try {
-            $cierre->consignacion()->create([
-                'fecha_consignacion' => $datos['fecha_consignacion'],
-                'valor_consignado' => $datos['valor_consignado'],
-                'referencia' => $datos['referencia'],
-                'ruta_soporte' => $rutaSoporte,
-                'nombre_soporte' => $soporte->getClientOriginalName(),
-                'registrado_por' => $request->user()->id,
-            ]);
+            DB::transaction(function () use ($request, $sede, $calcularSaldo, $datos, $soporte, $rutaSoporte): void {
+                Sede::query()->whereKey($sede->id)->lockForUpdate()->first();
+
+                if (round((float) $datos['valor_consignado'], 2) > $calcularSaldo->saldoDe($sede)) {
+                    throw ValidationException::withMessages(['valor_consignado' => 'No puede superar el efectivo acumulado por consignar.']);
+                }
+
+                Consignacion::create([
+                    'sede_id' => $sede->id,
+                    'fecha_consignacion' => $datos['fecha_consignacion'],
+                    'valor_consignado' => $datos['valor_consignado'],
+                    'referencia' => $datos['referencia'],
+                    'ruta_soporte' => $rutaSoporte,
+                    'nombre_soporte' => $soporte->getClientOriginalName(),
+                    'registrado_por' => $request->user()->id,
+                ]);
+            });
         } catch (Throwable $excepcion) {
             Storage::delete($rutaSoporte);
 
@@ -43,7 +56,7 @@ class ConsignacionController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Consignación registrada.']);
 
-        return to_route('pos.sedes.cierre.show', ['sede' => $cierre->sede_id, 'fecha' => $cierre->fecha->toDateString()]);
+        return to_route('pos.consignaciones.index', ['sede_id' => $sede->id]);
     }
 
     /**
@@ -52,16 +65,14 @@ class ConsignacionController extends Controller
     public function destroy(Consignacion $consignacion): RedirectResponse
     {
         Gate::authorize('gestionar-pos');
-
-        $cierre = $consignacion->cierreCaja;
-        abort_unless(request()->user()->puedeVerSede($cierre->sede_id), 403);
+        abort_unless(request()->user()->puedeVerSede($consignacion->sede_id), 403);
 
         $consignacion->delete();
         Storage::delete($consignacion->ruta_soporte);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Consignación eliminada.']);
 
-        return to_route('pos.sedes.cierre.show', ['sede' => $cierre->sede_id, 'fecha' => $cierre->fecha->toDateString()]);
+        return to_route('pos.consignaciones.index', ['sede_id' => $consignacion->sede_id]);
     }
 
     /**
@@ -69,7 +80,7 @@ class ConsignacionController extends Controller
      */
     public function soporte(Consignacion $consignacion): StreamedResponse
     {
-        Gate::authorize('operar-sede', $consignacion->cierreCaja->sede);
+        Gate::authorize('operar-sede', $consignacion->sede);
 
         return Storage::download($consignacion->ruta_soporte, $consignacion->nombre_soporte);
     }

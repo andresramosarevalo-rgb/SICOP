@@ -25,11 +25,9 @@ class ExportarCierresController extends Controller
                 'Efectivo esperado', 'Efectivo contado', 'Diferencia en efectivo', 'Ventas en datáfono',
                 'Reportado en datáfono', 'Diferencia en datáfono', 'Ventas en QR', 'Reportado en QR',
                 'Diferencia en QR', 'A consignar', 'Justificación', 'Cerrado por', 'Cerrado el',
-                'Valor consignado', 'Fecha de consignación', 'Referencia de consignación',
             ],
             $consultarCierres->ejecutar($fecha, $request->user())->map(function (array $fila) use ($fecha): array {
                 $cierre = $fila['cierre'];
-                $consignacion = $cierre?->consignacion;
                 $numero = fn (?string $valor): ?float => $valor === null ? null : (float) $valor;
 
                 return [
@@ -54,9 +52,6 @@ class ExportarCierresController extends Controller
                     $cierre?->justificacion,
                     $cierre?->cerradoPor?->name,
                     $cierre?->cerrado_en?->format('Y-m-d H:i'),
-                    $numero($consignacion?->valor_consignado),
-                    $consignacion?->fecha_consignacion->toDateString(),
-                    $consignacion?->referencia,
                 ];
             }),
         );

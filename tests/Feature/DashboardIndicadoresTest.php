@@ -70,17 +70,16 @@ test('las ventas de otros meses no cuentan en el mes pero sí en la tendencia', 
             ->where('pos.tendencia.0.cursos', '0.00'));
 });
 
-test('el saldo por consignar descuenta lo consignado y cuenta los días sin consignar', function () {
-    $cierre = CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays(2), 'valor_a_consignar' => 300000]);
-    Consignacion::factory()->create(['cierre_caja_id' => $cierre->id, 'valor_consignado' => 250000]);
+test('el saldo por consignar descuenta lo consignado de los días cerrados', function () {
+    CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays(2), 'valor_a_consignar' => 300000]);
+    Consignacion::factory()->for($this->sede)->create(['valor_consignado' => 250000]);
     CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDay(), 'valor_a_consignar' => 100000]);
     CierreCaja::factory()->for($this->sede)->create(['fecha' => today(), 'valor_a_consignar' => null]);
 
     $this->actingAs(User::factory()->superAdmin()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('pos.saldo_por_consignar', '150000.00')
-            ->where('pos.dias_sin_consignar', 1));
+            ->where('pos.saldo_por_consignar', '150000.00'));
 });
 
 test('los periodos cerrados y las novedades liquidadas no cuentan como pendientes', function () {

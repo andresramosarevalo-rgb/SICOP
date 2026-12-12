@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Pos\CalcularSaldoConsignacion;
 use App\Enums\EstadoCierre;
 use App\Enums\EstadoPeriodo;
 use App\Enums\Rol;
@@ -10,6 +11,7 @@ use App\Models\Curso;
 use App\Models\Empleado;
 use App\Models\Novedad;
 use App\Models\PeriodoNomina;
+use App\Models\Sede;
 use App\Models\Soat;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -24,6 +26,8 @@ class DashboardController extends Controller
      * Cantidad de meses, contando el actual, que muestra la tendencia de ventas.
      */
     private const MESES_TENDENCIA = 6;
+
+    public function __construct(private CalcularSaldoConsignacion $calcularSaldo) {}
 
     /**
      * Muestra los indicadores de cada módulo al que el usuario tiene acceso; el cajero va a su punto de venta.
@@ -51,7 +55,6 @@ class DashboardController extends Controller
      *     soats: array{cantidad: int, valor: string},
      *     cierres_cerrados_mes: int,
      *     saldo_por_consignar: string,
-     *     dias_sin_consignar: int,
      *     tendencia: list<array{mes: string, cursos: string, soats: string}>
      * }
      */
@@ -63,15 +66,7 @@ class DashboardController extends Controller
         $cursos = Curso::query()->visiblesPara($usuario)->whereBetween('fecha', [$inicioMes, $finMes]);
         $soats = Soat::query()->visiblesPara($usuario)->whereBetween('fecha', [$inicioMes, $finMes]);
 
-        $saldos = CierreCaja::query()
-            ->visiblesPara($usuario)
-            ->leftJoin('consignaciones', 'consignaciones.cierre_caja_id', '=', 'cierres_caja.id')
-            ->where('cierres_caja.estado', EstadoCierre::Cerrado)
-            ->selectRaw('coalesce(sum(cierres_caja.valor_a_consignar), 0) as valor_a_consignar')
-            ->selectRaw('coalesce(sum(consignaciones.valor_consignado), 0) as valor_consignado')
-            ->selectRaw('coalesce(sum(case when consignaciones.id is null and cierres_caja.valor_a_consignar > 0 then 1 else 0 end), 0) as dias_sin_consignar')
-            ->toBase()
-            ->first();
+        $saldos = $this->calcularSaldo->ejecutar(Sede::query()->visiblesPara($usuario)->get(['id']));
 
         return [
             'mes' => $inicioMes->toDateString(),
@@ -81,8 +76,7 @@ class DashboardController extends Controller
                 ->where('estado', EstadoCierre::Cerrado)
                 ->whereBetween('fecha', [$inicioMes, $finMes])
                 ->count(),
-            'saldo_por_consignar' => $this->pesos((float) $saldos->valor_a_consignar - (float) $saldos->valor_consignado),
-            'dias_sin_consignar' => (int) $saldos->dias_sin_consignar,
+            'saldo_por_consignar' => $this->pesos($saldos->sum(fn (array $saldo): float => max(0.0, $saldo['valor_saldo']))),
             'tendencia' => $this->tendenciaDeVentas($usuario),
         ];
     }

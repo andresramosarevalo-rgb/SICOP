@@ -3,37 +3,24 @@
 use App\Enums\Rol;
 use App\Models\CierreCaja;
 use App\Models\Consignacion;
+use App\Models\Curso;
+use App\Models\GastoCaja;
 use App\Models\Sede;
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->gerente = User::factory()->conRol(Rol::SuperAdmin)->create();
-    $this->sede = Sede::factory()->create();
+    $this->sede = Sede::factory()->create(['nombre' => 'Aaa sede']);
     $this->usuarioSede = User::factory()->paraSede($this->sede)->create();
     $this->cierre = CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDay(), 'valor_a_consignar' => 300000]);
 });
 
-// Issue #80, criterio 1
-test('una consignación parcial deja el resto como saldo pendiente', function () {
-    $this->actingAs($this->gerente)
-        ->post(route('pos.cierre.consignacion.store', $this->cierre), ['fecha_consignacion' => today()->toDateString(), 'valor_consignado' => '250000', 'referencia' => 'REF-002', 'soporte' => UploadedFile::fake()->create('comprobante.pdf', 100, 'application/pdf')])
-        ->assertSessionHasNoErrors();
-
-    $this->actingAs($this->gerente)
-        ->get(route('pos.consignaciones.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('filas.0.valor_a_consignar', '300000.00')
-            ->where('filas.0.valor_consignado', '250000.00'));
-});
-
 // Issue #80, criterios 1 y 2
-test('el saldo por sede suma los días cerrados y cuenta los días sin consignar', function () {
+test('el saldo de cada sede suma sus días cerrados y descuenta lo consignado', function () {
     CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays(2), 'valor_a_consignar' => 100000]);
-    CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays(3), 'valor_a_consignar' => 0]);
     CierreCaja::factory()->for($this->sede)->create(['fecha' => today(), 'valor_a_consignar' => null]);
-    Consignacion::factory()->create(['cierre_caja_id' => $this->cierre->id, 'valor_consignado' => 300000]);
+    Consignacion::factory()->for($this->sede)->create(['valor_consignado' => 250000]);
 
     $otra = Sede::factory()->create(['nombre' => 'Zzz otra']);
     CierreCaja::factory()->cerrado()->for($otra)->create(['valor_a_consignar' => 50000]);
@@ -44,49 +31,68 @@ test('el saldo por sede suma los días cerrados y cuenta los días sin consignar
             ->component('Pos/Consignaciones/Index')
             ->has('filas', 2)
             ->where('filas.0.sede.id', $this->sede->id)
-            ->where('filas.0.valor_a_consignar', '400000.00')
-            ->where('filas.0.valor_consignado', '300000.00')
-            ->where('filas.0.dias_sin_consignar', 1)
-            ->where('filas.1.valor_a_consignar', '50000.00')
-            ->where('filas.1.valor_consignado', '0.00')
-            ->where('filas.1.dias_sin_consignar', 1)
+            ->where('filas.0.valor_acumulado', 400000)
+            ->where('filas.0.valor_consignado', 250000)
+            ->where('filas.0.valor_saldo', 150000)
+            ->where('filas.1.valor_saldo', 50000)
             ->where('sedeId', null)
-            ->has('dias', 0));
+            ->has('dias', 0)
+            ->has('consignaciones', 0));
+});
+
+test('el faltante de un día por gestores se descuenta del acumulado', function () {
+    CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays(2), 'valor_a_consignar' => -20000]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.consignaciones.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('filas.0.valor_saldo', 280000));
+});
+
+test('sin acumulado el faltante queda como base de caja por reponer', function () {
+    $this->cierre->update(['valor_a_consignar' => -20000]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.consignaciones.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('filas.0.valor_saldo', -20000));
+});
+
+test('los gastos de un día abierto que superan su efectivo ya no se pueden consignar', function () {
+    $abierto = CierreCaja::factory()->for($this->sede)->create(['fecha' => today()]);
+    GastoCaja::factory()->for($abierto)->create(['valor_gasto' => 90000]);
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_efectivo' => 50000, 'valor_pago_gestor' => 10000]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.consignaciones.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filas.0.valor_gastado_sin_cerrar', 50000)
+            ->where('filas.0.valor_saldo', 250000));
 });
 
 // Issue #80, criterio 3
-test('al elegir una sede muestra sus días cerrados con el estado de la consignación', function () {
-    $consignado = CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays(2), 'valor_a_consignar' => 100000]);
-    Consignacion::factory()->create(['cierre_caja_id' => $consignado->id, 'referencia' => 'REF-XYZ']);
+test('al elegir una sede muestra sus consignaciones y sus días cerrados', function () {
+    $otra = Sede::factory()->create();
+    Consignacion::factory()->for($otra)->create();
+    Consignacion::factory()->for($this->sede)->create(['referencia' => 'REF-XYZ', 'registrado_por' => $this->usuarioSede->id]);
 
     $this->actingAs($this->gerente)
         ->get(route('pos.consignaciones.index', ['sede_id' => $this->sede->id]))
         ->assertInertia(fn (Assert $page) => $page
             ->where('sedeId', $this->sede->id)
-            ->has('dias', 2)
-            ->where('dias.0.fecha', today()->subDay()->toDateString())
-            ->where('dias.0.consignacion', null)
-            ->where('dias.1.consignacion.referencia', 'REF-XYZ'));
+            ->has('consignaciones', 1)
+            ->where('consignaciones.0.referencia', 'REF-XYZ')
+            ->where('consignaciones.0.registrado_por.name', $this->usuarioSede->name)
+            ->has('dias', 1)
+            ->where('dias.0.fecha', today()->subDay()->toDateString()));
 });
 
-// Issue #135, criterio 1
-test('el detalle de la sede incluye los días antiguos que aún están sin consignar', function () {
-    $antiguo = CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays(200), 'valor_a_consignar' => 50000]);
-    $consignadoAntiguo = CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays(201), 'valor_a_consignar' => 50000]);
-    Consignacion::factory()->create(['cierre_caja_id' => $consignadoAntiguo->id]);
+test('el cajero entra directo al acumulado de su sede y no ve el de otra', function () {
+    $otra = Sede::factory()->create();
 
-    foreach (range(2, 91) as $atras) {
-        CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays($atras), 'valor_a_consignar' => 0]);
-    }
-
-    $this->actingAs($this->gerente)
-        ->get(route('pos.consignaciones.index', ['sede_id' => $this->sede->id]))
+    $this->actingAs($this->usuarioSede)
+        ->get(route('pos.consignaciones.index', ['sede_id' => $otra->id]))
+        ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('dias', 91)
-            ->where('dias.90.id', $antiguo->id));
-});
-
-// Issue #80, criterio 4
-test('el usuario de la sede no ve los saldos de consignación', function () {
-    $this->actingAs($this->usuarioSede)->get(route('pos.consignaciones.index'))->assertForbidden();
+            ->has('filas', 1)
+            ->where('sedeId', $this->sede->id)
+            ->where('filas.0.valor_saldo', 300000));
 });

@@ -121,7 +121,7 @@ test('la consignación y la tarifa del gestor se auditan con su sede', function 
     $consignacion = Consignacion::factory()->create();
     $tarifa = TarifaGestor::factory()->paraSede(Sede::factory()->create(['nombre' => 'Sede Bogotá']))->create();
 
-    expect(Auditoria::where('auditable_type', Consignacion::class)->firstOrFail()->sede_id)->toBe($consignacion->cierreCaja->sede_id)
+    expect(Auditoria::where('auditable_type', Consignacion::class)->firstOrFail()->sede_id)->toBe($consignacion->sede_id)
         ->and(Auditoria::where('auditable_type', TarifaGestor::class)->firstOrFail())
         ->descripcion->toBe('Tipo C · Sede Bogotá')
         ->sede_id->toBe($tarifa->sede_id);
