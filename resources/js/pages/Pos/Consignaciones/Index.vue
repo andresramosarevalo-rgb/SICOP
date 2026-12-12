@@ -291,7 +291,24 @@ const filaElegida = computed(() =>
                             <td
                                 class="text-right font-heading whitespace-nowrap"
                             >
-                                {{ formatearPesos(dia.valor_a_consignar) }}
+                                {{
+                                    formatearPesos(
+                                        Math.max(
+                                            0,
+                                            Number(dia.valor_a_consignar),
+                                        ),
+                                    )
+                                }}
+                                <span
+                                    v-if="Number(dia.valor_a_consignar) < 0"
+                                    class="block font-sans text-xs text-warning"
+                                    >Faltante
+                                    {{
+                                        formatearPesos(
+                                            -Number(dia.valor_a_consignar),
+                                        )
+                                    }}</span
+                                >
                             </td>
                             <td class="text-right">
                                 <Button

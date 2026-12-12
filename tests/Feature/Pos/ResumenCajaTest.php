@@ -84,6 +84,7 @@ test('los gastos restan del efectivo que debe haber en caja', function () {
 
 // Issue #76, criterio 3
 test('el gasto guarda su soporte en el disco privado', function () {
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_efectivo' => 100000]);
     $this->actingAs($this->gerente)->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto());
 
     $gasto = GastoCaja::firstOrFail();
@@ -119,6 +120,7 @@ test('el gasto exige concepto, valor mayor que cero y fecha no futura', function
 
 // Issue #76, criterio 4
 test('al eliminar un gasto se borra también su soporte', function () {
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_efectivo' => 100000]);
     $this->actingAs($this->gerente)->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto());
     $gasto = GastoCaja::firstOrFail();
 
@@ -165,6 +167,7 @@ test('la fecha de la consulta no puede ser futura ni inválida', function () {
 
 // Issue #76, criterio 5
 test('el usuario de la sede ve y gestiona solo la caja de su sede', function () {
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_efectivo' => 100000]);
     $usuarioSede = User::factory()->paraSede($this->sede)->create();
     $otraSede = Sede::factory()->create();
 
@@ -181,6 +184,7 @@ test('el usuario de la sede ve y gestiona solo la caja de su sede', function () 
 
 // Issue #76, criterio 4
 test('el soporte solo lo descarga quien opera la sede', function () {
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_efectivo' => 100000]);
     $this->actingAs($this->gerente)->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto());
     $gasto = GastoCaja::firstOrFail();
 
@@ -205,6 +209,7 @@ test('el gerente fija la base de caja de la sede', function () {
 
 // Issue #134, criterio 1
 test('si falla el borrado o el registro de un gasto no se pierde ni sobra un soporte', function () {
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_efectivo' => 100000]);
     $this->actingAs($this->gerente)->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto());
     $gasto = GastoCaja::firstOrFail();
 

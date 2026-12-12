@@ -192,9 +192,10 @@ test('el CSV de cierres trae el arqueo de cada sede y marca las que no cerraron'
         ->and($filas[2][9])->toBe('790000')
         ->and($filas[2][10])->toBe('-10000')
         ->and($filas[2][17])->toBe('590000')
-        ->and($filas[2][18])->toBe('Faltó un recibo')
-        ->and($filas[2][19])->toBe($this->gerente->name)
-        ->and($filas[2][20])->toBe('2026-10-15 17:45')
+        ->and($filas[2][18])->toBe('0')
+        ->and($filas[2][19])->toBe('Faltó un recibo')
+        ->and($filas[2][20])->toBe($this->gerente->name)
+        ->and($filas[2][21])->toBe('2026-10-15 17:45')
         ->and($bogota->exists)->toBeTrue();
 });
 

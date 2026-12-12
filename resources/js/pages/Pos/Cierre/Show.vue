@@ -30,6 +30,7 @@ const props = defineProps<{
     valorGastos: number;
     valorEfectivoEsperado: number;
     estaCerrado: boolean;
+    valorDisponibleParaGastos: number;
     cierre: CierreCaja | null;
     yaSeConsigno: boolean;
 }>();
@@ -195,6 +196,7 @@ function cambiarDia(fecha: string | number): void {
                 v-if="!estaCerrado && sede.es_activa"
                 :sede-id="sede.id"
                 :fecha="fecha"
+                :disponible="valorDisponibleParaGastos"
             />
         </section>
 
@@ -206,8 +208,8 @@ function cambiarDia(fecha: string | number): void {
             style="--i: 5"
         >
             <p class="text-sm text-muted-foreground">
-                El efectivo de este día se sumó al acumulado de la sede. Puede
-                consignarlo cuando quiera.
+                Este día ya cuenta en el acumulado de la sede. Puede consignarlo
+                cuando quiera.
             </p>
             <Button
                 as-child

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pos;
 
+use App\Actions\Pos\CalcularSaldoConsignacion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pos\StoreGastoCajaRequest;
 use App\Models\CierreCaja;
@@ -11,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -19,9 +21,10 @@ use Throwable;
 class GastoCajaController extends Controller
 {
     /**
-     * Registra un gasto del día con su soporte. El soporte queda en el disco privado.
+     * Registra un gasto del día con su soporte. El soporte queda en el disco privado. Solo se paga
+     * con efectivo que la sede tenga: el del día más el acumulado sin consignar.
      */
-    public function store(StoreGastoCajaRequest $request, Sede $sede): RedirectResponse
+    public function store(StoreGastoCajaRequest $request, Sede $sede, CalcularSaldoConsignacion $calcularSaldo): RedirectResponse
     {
         abort_unless($sede->es_activa, 403, 'La sede está inactiva.');
 
@@ -31,8 +34,14 @@ class GastoCajaController extends Controller
         $rutaSoporte = $soporte->store('soportes-caja') ?: throw new RuntimeException('No se pudo guardar el soporte.');
 
         try {
-            DB::transaction(function () use ($sede, $datos, $soporte, $rutaSoporte): void {
+            DB::transaction(function () use ($sede, $calcularSaldo, $datos, $soporte, $rutaSoporte): void {
                 CierreCaja::exigirDiaAbierto($sede->id, $datos['fecha']);
+
+                $disponible = $calcularSaldo->disponibleParaGastos($sede, $datos['fecha']);
+
+                if (round((float) $datos['valor_gasto'], 2) > $disponible) {
+                    throw ValidationException::withMessages(['valor_gasto' => 'No hay efectivo suficiente para este gasto. Disponible: $ '.number_format(max(0.0, $disponible), 0, ',', '.').'.']);
+                }
 
                 $cierre = CierreCaja::query()->where('sede_id', $sede->id)->whereDate('fecha', $datos['fecha'])->first()
                     ?? CierreCaja::create(['sede_id' => $sede->id, 'fecha' => $datos['fecha']]);

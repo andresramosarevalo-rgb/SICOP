@@ -203,9 +203,29 @@ function filtrarPorDia(fecha: string | number): void {
                             >
                                 {{
                                     formatearPesos(
-                                        fila.cierre.valor_a_consignar,
+                                        Math.max(
+                                            0,
+                                            Number(
+                                                fila.cierre.valor_a_consignar,
+                                            ),
+                                        ),
                                     )
                                 }}
+                                <span
+                                    v-if="
+                                        Number(fila.cierre.valor_a_consignar) <
+                                        0
+                                    "
+                                    class="block font-sans text-xs text-warning"
+                                    >Faltante
+                                    {{
+                                        formatearPesos(
+                                            -Number(
+                                                fila.cierre.valor_a_consignar,
+                                            ),
+                                        )
+                                    }}</span
+                                >
                             </td>
                         </template>
                         <td v-else colspan="5" class="text-muted-foreground">
