@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\Pos\ConsultarDiasSinCerrar;
 use App\Enums\Rol;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -53,7 +55,21 @@ class HandleInertiaRequests extends Middleware
                     'gestionarSedes' => $request->user()?->can('gestionar-sedes') ?? false,
                 ],
             ],
+            'diasSinCerrar' => fn (): array => $this->diasSinCerrar($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * Días sin cerrar de la caja que opera el usuario. El super administrador no pertenece a una
+     * sede: los consulta en Cierres de caja.
+     *
+     * @return list<string>
+     */
+    private function diasSinCerrar(?User $usuario): array
+    {
+        return $usuario?->sede !== null && $usuario->can('usar-pos')
+            ? app(ConsultarDiasSinCerrar::class)->ejecutar($usuario->sede)
+            : [];
     }
 }
