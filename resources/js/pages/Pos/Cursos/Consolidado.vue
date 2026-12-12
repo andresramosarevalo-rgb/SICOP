@@ -17,7 +17,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Punto de venta', href: pos.inicio.index() },
-            { title: 'Cursos de todas las sedes', href: '' },
+            { title: 'Consolidado Sedes', href: '' },
         ],
     },
 });
@@ -36,7 +36,7 @@ function filtrarPorDia(fecha: string | number): void {
 </script>
 
 <template>
-    <Head title="Cursos de todas las sedes" />
+    <Head title="Consolidado Sedes" />
 
     <PaginaPos>
         <header
@@ -47,7 +47,7 @@ function filtrarPorDia(fecha: string | number): void {
                 <h1
                     class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
                 >
-                    Cursos de todas las sedes
+                    Consolidado Sedes
                 </h1>
                 <p class="text-[17px] leading-[1.6] text-muted-foreground">
                     Cursos registrados por todas las sedes en un día.
