@@ -8,6 +8,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatearFechaHora } from '@/lib/formato';
 import admin from '@/routes/admin';
 import type { Auditoria, FiltrosAuditoria, PaginaSimple, Sede } from '@/types';
 
@@ -34,13 +35,6 @@ const nombresEvento: Record<string, string> = {
     modificado: 'Modificó',
     eliminado: 'Eliminó',
 };
-
-function formatearFecha(fecha: string): string {
-    const momento = new Date(fecha);
-    const dos = (numero: number): string => String(numero).padStart(2, '0');
-
-    return `${dos(momento.getDate())}/${dos(momento.getMonth() + 1)}/${momento.getFullYear()} ${dos(momento.getHours())}:${dos(momento.getMinutes())}`;
-}
 </script>
 
 <template>
@@ -209,7 +203,7 @@ function formatearFecha(fecha: string): string {
                         class="align-top"
                     >
                         <td class="whitespace-nowrap">
-                            {{ formatearFecha(auditoria.created_at) }}
+                            {{ formatearFechaHora(auditoria.created_at) }}
                         </td>
                         <td class="font-semibold">
                             {{ auditoria.usuario?.name ?? 'Sistema' }}
