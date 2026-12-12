@@ -93,7 +93,6 @@ function filtrarPorDia(fecha: string | number): void {
                         <th scope="col">Sede</th>
                         <th scope="col">Fecha</th>
                         <th scope="col">Documento</th>
-                        <th scope="col">Cliente</th>
                         <th scope="col">Tipo</th>
                         <th scope="col">N.º comparendo</th>
                         <th scope="col">Pago</th>
@@ -113,7 +112,6 @@ function filtrarPorDia(fecha: string | number): void {
                             {{ curso.tipo_documento }}
                             {{ curso.numero_documento }}
                         </td>
-                        <td>{{ curso.nombre_cliente }}</td>
                         <td>{{ curso.codigo_infraccion }}</td>
                         <td>{{ curso.numero_comparendo }}</td>
                         <td>{{ etiquetaFormaPago(curso.forma_pago) }}</td>
@@ -154,7 +152,7 @@ function filtrarPorDia(fecha: string | number): void {
                     </tr>
                     <tr v-if="cursos.length === 0">
                         <td
-                            colspan="11"
+                            colspan="10"
                             class="px-4 py-6 text-center text-muted-foreground"
                         >
                             Ninguna sede registró cursos este día.
@@ -163,7 +161,7 @@ function filtrarPorDia(fecha: string | number): void {
                 </tbody>
                 <tfoot v-if="cursos.length > 0" class="border-t bg-secondary">
                     <tr>
-                        <td colspan="8" class="py-4 font-bold">
+                        <td colspan="7" class="py-4 font-bold">
                             Total del día · {{ cursos.length }}
                             {{ cursos.length === 1 ? 'curso' : 'cursos' }}
                         </td>

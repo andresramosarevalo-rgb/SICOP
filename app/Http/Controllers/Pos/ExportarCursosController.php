@@ -28,7 +28,7 @@ class ExportarCursosController extends Controller
         return $escribirCsv->ejecutar(
             "cursos-{$fecha}.csv",
             [
-                'Fecha', 'Sede', 'Ciudad', 'Tipo de documento', 'Número de documento', 'Cliente', 'Celular', 'Correo',
+                'Fecha', 'Sede', 'Ciudad', 'Tipo de documento', 'Número de documento', 'Celular',
                 'Número de certificado', 'Número de comparendo', 'Secretaría de tránsito', 'Hora de inicio',
                 'Hora de fin', 'Tipo de comparendo', 'Valor del curso', 'Descuento (%)', 'Forma de pago',
                 'Valor en efectivo', 'Valor en datáfono', 'Valor en QR', 'Referido', 'Pago al gestor',
@@ -39,9 +39,7 @@ class ExportarCursosController extends Controller
                 $curso->sede->ciudad,
                 $curso->tipo_documento->value,
                 $curso->numero_documento,
-                $curso->nombre_cliente,
                 $curso->celular,
-                $curso->correo,
                 $curso->numero_certificado,
                 $curso->numero_comparendo,
                 $curso->secretaria_transito,

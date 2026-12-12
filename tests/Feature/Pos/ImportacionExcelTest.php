@@ -50,9 +50,7 @@ function filaCurso(array $cambios = []): array
         'fecha' => today()->format('d/m/Y'),
         'tipo_documento' => 'CC',
         'numero_documento' => '1122924125',
-        'nombre_cliente' => 'Juan Gonzalez',
         'celular' => '3163177002',
-        'correo' => 'juan@example.com',
         'numero_certificado' => 'C-1',
         'numero_comparendo' => 'M-1',
         'secretaria_transito' => 'Tránsito de Cali',
@@ -101,7 +99,7 @@ test('cada fila del Excel se guarda como un curso individual con el pago al gest
 
     importar($this->cajero, $this->sede, TipoImportacion::Cursos, excelDe(TipoImportacion::Cursos, [
         filaCurso(),
-        filaCurso(['numero_documento' => '555', 'nombre_cliente' => 'Otra Persona', 'referido' => null, 'forma_pago' => 'Mixto', 'valor_efectivo' => 100000, 'valor_datafono' => 100000, 'valor_qr' => 100000]),
+        filaCurso(['numero_documento' => '555', 'referido' => null, 'forma_pago' => 'Mixto', 'valor_efectivo' => 100000, 'valor_datafono' => 100000, 'valor_qr' => 100000]),
     ]))->assertRedirect(route('pos.sedes.cursos.index', $this->sede))->assertSessionHasNoErrors();
 
     expect(Curso::count())->toBe(2);
@@ -126,12 +124,12 @@ test('cada fila del Excel se guarda como un SOAT individual y la placa queda nor
 test('si una fila falla no se guarda ninguna y se indica la fila y el motivo', function () {
     importar($this->cajero, $this->sede, TipoImportacion::Cursos, excelDe(TipoImportacion::Cursos, [
         filaCurso(),
-        filaCurso(['nombre_cliente' => null, 'hora_fin' => '07:00']),
+        filaCurso(['celular' => null, 'hora_fin' => '07:00']),
     ]))->assertSessionHasErrors('importacion');
 
     expect(Curso::count())->toBe(0);
     $mensaje = session('errors')->first('importacion');
-    expect($mensaje)->toContain('Fila 3 · Nombre del cliente')->toContain('Fila 3 · Hora de fin')->not->toContain('Fila 2');
+    expect($mensaje)->toContain('Fila 3 · Celular')->toContain('Fila 3 · Hora de fin')->not->toContain('Fila 2');
 });
 
 test('una fila de un día cerrado no se importa', function () {

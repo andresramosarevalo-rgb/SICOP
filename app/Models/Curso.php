@@ -22,9 +22,7 @@ use Illuminate\Support\Carbon;
  * @property int $sede_id
  * @property TipoDocumento $tipo_documento
  * @property string $numero_documento
- * @property string $nombre_cliente
  * @property string $celular
- * @property string $correo
  * @property string $numero_certificado
  * @property string $numero_comparendo
  * @property string $secretaria_transito
@@ -44,7 +42,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'sede_id', 'fecha', 'tipo_documento', 'numero_documento', 'nombre_cliente', 'celular', 'correo',
+    'sede_id', 'fecha', 'tipo_documento', 'numero_documento', 'celular',
     'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'hora_fin',
     'referido', 'codigo_infraccion', 'valor_curso', 'porcentaje_descuento', 'valor_pago_gestor', 'forma_pago',
     'valor_efectivo', 'valor_datafono', 'valor_qr',
@@ -88,7 +86,7 @@ class Curso extends Model
         return [
             'modulo' => 'pos',
             'etiqueta' => 'Curso',
-            'descripcion' => "{$this->nombre_cliente} · {$this->fecha->toDateString()}",
+            'descripcion' => "{$this->tipo_documento->value} {$this->numero_documento} · {$this->fecha->toDateString()}",
             'sede_id' => $this->sede_id,
         ];
     }

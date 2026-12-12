@@ -25,7 +25,7 @@ function leerCsv(string $contenido): array
 test('el CSV de cursos trae los cursos de todas las sedes del día elegido', function () {
     $otraSede = Sede::factory()->create(['nombre' => 'Sede Bogotá']);
     Curso::factory()->for($this->sede)->create([
-        'fecha' => '2026-10-15', 'nombre_cliente' => 'Carlos Pérez', 'numero_documento' => '1006123456',
+        'fecha' => '2026-10-15', 'numero_documento' => '1006123456',
         'codigo_infraccion' => 'C', 'valor_curso' => 350000, 'porcentaje_descuento' => 50,
         'forma_pago' => 'mixto', 'valor_efectivo' => 100000, 'valor_datafono' => 150000, 'valor_qr' => 100000,
         'referido' => 'gestor', 'valor_pago_gestor' => 20000, 'hora_inicio' => '08:00', 'hora_fin' => '10:00',
@@ -47,28 +47,27 @@ test('el CSV de cursos trae los cursos de todas las sedes del día elegido', fun
         ->and($filas[1][0])->toBe('2026-10-15')
         ->and($filas[1][1])->toBe('Sede Villavicencio')
         ->and($filas[1][2])->toBe('Villavicencio')
-        ->and($filas[1][5])->toBe('Carlos Pérez')
-        ->and($filas[1][11])->toBe('08:00')
-        ->and($filas[1][13])->toBe('C')
-        ->and($filas[1][14])->toBe('350000')
-        ->and($filas[1][15])->toBe('50')
-        ->and($filas[1][16])->toBe('Mixto')
+        ->and($filas[1][9])->toBe('08:00')
+        ->and($filas[1][11])->toBe('C')
+        ->and($filas[1][12])->toBe('350000')
+        ->and($filas[1][13])->toBe('50')
+        ->and($filas[1][14])->toBe('Mixto')
+        ->and($filas[1][15])->toBe('100000')
+        ->and($filas[1][16])->toBe('150000')
         ->and($filas[1][17])->toBe('100000')
-        ->and($filas[1][18])->toBe('150000')
-        ->and($filas[1][19])->toBe('100000')
-        ->and($filas[1][20])->toBe('Gestor')
-        ->and($filas[1][21])->toBe('20000')
+        ->and($filas[1][18])->toBe('Gestor')
+        ->and($filas[1][19])->toBe('20000')
         ->and($filas[2][1])->toBe('Sede Bogotá');
 });
 
 // Issue #82, criterio 1
 test('el CSV lleva la marca UTF-8 para que Excel muestre bien las tildes', function () {
-    Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'nombre_cliente' => 'María Peña']);
+    Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'secretaria_transito' => 'Tránsito de Peña']);
 
     $contenido = $this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => '2026-10-15']))->streamedContent();
 
     expect(str_starts_with($contenido, "\xEF\xBB\xBF"))->toBeTrue()
-        ->and($contenido)->toContain('María Peña')->toContain('Secretaría de tránsito');
+        ->and($contenido)->toContain('Tránsito de Peña')->toContain('Secretaría de tránsito');
 });
 
 // Issue #82, criterio 1
@@ -77,18 +76,18 @@ test('los decimales usan coma como en Excel en español', function () {
 
     $filas = leerCsv($this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => '2026-10-15']))->streamedContent());
 
-    expect($filas[1][14])->toBe('350000,5');
+    expect($filas[1][12])->toBe('350000,5');
 });
 
 // Issue #82, criterio 2
 test('un texto que parece fórmula se neutraliza para que Excel no lo ejecute', function () {
-    Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'nombre_cliente' => '=HYPERLINK("http://malo.example","clic")']);
+    Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'secretaria_transito' => '=HYPERLINK("http://malo.example","clic")']);
     Soat::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'nombre_cliente' => '+CMD', 'correo' => '@otro.com']);
 
     $cursos = leerCsv($this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => '2026-10-15']))->streamedContent());
     $soats = leerCsv($this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['fecha' => '2026-10-15']))->streamedContent());
 
-    expect($cursos[1][5])->toStartWith("'=")
+    expect($cursos[1][8])->toStartWith("'=")
         ->and($soats[1][5])->toBe("'+CMD")
         ->and($soats[1][7])->toBe("'@otro.com");
 });

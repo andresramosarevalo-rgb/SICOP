@@ -14,9 +14,7 @@ export type Curso = {
     fecha: string;
     tipo_documento: string;
     numero_documento: string;
-    nombre_cliente: string;
     celular: string;
-    correo: string;
     numero_certificado: string;
     numero_comparendo: string;
     secretaria_transito: string;

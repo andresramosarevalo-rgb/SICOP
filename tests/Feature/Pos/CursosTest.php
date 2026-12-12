@@ -21,9 +21,7 @@ function datosCurso(array $sobrescribir = []): array
         'fecha' => today()->toDateString(),
         'tipo_documento' => 'CC',
         'numero_documento' => '1006123456',
-        'nombre_cliente' => 'Carlos Pérez',
         'celular' => '3101234567',
-        'correo' => 'carlos@example.com',
         'numero_certificado' => 'CERT-001',
         'numero_comparendo' => '50001000000012345678',
         'secretaria_transito' => 'Secretaría de Tránsito de Villavicencio',
@@ -55,8 +53,7 @@ test('la sede registra un curso y este aparece en su listado', function () {
             ->where('cursos.0.valor_curso', '350000.00')
             ->where('cursos.0.porcentaje_descuento', '50.00')
             ->where('cursos.0.tipo_documento', 'CC')
-            ->where('cursos.0.numero_documento', '1006123456')
-            ->where('cursos.0.nombre_cliente', 'Carlos Pérez'));
+            ->where('cursos.0.numero_documento', '1006123456'));
 });
 
 // Issue #69, criterio 5
@@ -83,7 +80,7 @@ test('el formulario ofrece los tipos de documento y los descuentos de 25 % y 50 
 test('los datos del curso son obligatorios', function () {
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cursos.store', $this->sede), [])
-        ->assertSessionHasErrors(['fecha', 'tipo_documento', 'numero_documento', 'nombre_cliente', 'celular', 'correo', 'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'hora_fin', 'codigo_infraccion', 'valor_curso', 'porcentaje_descuento', 'forma_pago']);
+        ->assertSessionHasErrors(['fecha', 'tipo_documento', 'numero_documento', 'celular', 'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'hora_fin', 'codigo_infraccion', 'valor_curso', 'porcentaje_descuento', 'forma_pago']);
 
     expect(Curso::count())->toBe(0);
 });
@@ -125,7 +122,7 @@ test('se pueden editar los datos de un curso', function () {
     expect($curso->fresh())
         ->valor_curso->toBe('420000.00')
         ->porcentaje_descuento->toBe('25.00')
-        ->nombre_cliente->toBe('Carlos Pérez');
+        ->numero_documento->toBe('1006123456');
 });
 
 // Issue #67, criterio 2
@@ -153,7 +150,6 @@ test('el curso guarda los datos de contacto, el comparendo, el horario y el refe
 
     expect(Curso::first())
         ->celular->toBe('3101234567')
-        ->correo->toBe('carlos@example.com')
         ->numero_certificado->toBe('CERT-001')
         ->numero_comparendo->toBe('50001000000012345678')
         ->secretaria_transito->toBe('Secretaría de Tránsito de Villavicencio')
@@ -176,10 +172,10 @@ test('el referido es opcional pero debe ser R5 o Gestor', function () {
 });
 
 // Issue #73, criterios 2 y 4
-test('la hora de fin debe ser posterior a la de inicio y el correo válido', function () {
+test('la hora de fin debe ser posterior a la de inicio', function () {
     $this->actingAs($this->gerente)
-        ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['hora_inicio' => '10:00', 'hora_fin' => '08:00', 'correo' => 'no-es-correo']))
-        ->assertSessionHasErrors(['hora_fin' => 'La hora de fin debe ser posterior a la de inicio.', 'correo']);
+        ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['hora_inicio' => '10:00', 'hora_fin' => '08:00']))
+        ->assertSessionHasErrors(['hora_fin' => 'La hora de fin debe ser posterior a la de inicio.']);
 });
 
 // Issue #74, criterio 1
@@ -375,8 +371,8 @@ test('el listado de cursos muestra la forma de pago de cada registro', function 
 });
 
 test('el listado muestra los cursos de la sede, los más recientes primero', function () {
-    Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-14', 'nombre_cliente' => 'Antiguo', 'valor_curso' => 350000, 'porcentaje_descuento' => 50]);
-    Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'nombre_cliente' => 'Reciente']);
+    Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-14', 'numero_documento' => '111', 'valor_curso' => 350000, 'porcentaje_descuento' => 50]);
+    Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'numero_documento' => '222']);
 
     $this->actingAs($this->gerente)
         ->get(route('pos.sedes.cursos.index', $this->sede))
@@ -384,8 +380,8 @@ test('el listado muestra los cursos de la sede, los más recientes primero', fun
             ->component('Pos/Cursos/Index')
             ->where('sede.id', $this->sede->id)
             ->has('cursos', 2)
-            ->where('cursos.0.nombre_cliente', 'Reciente')
-            ->where('cursos.1.nombre_cliente', 'Antiguo')
+            ->where('cursos.0.numero_documento', '222')
+            ->where('cursos.1.numero_documento', '111')
             ->where('cursos.1.valor_curso', '350000.00')
             ->where('cursos.1.porcentaje_descuento', '50.00'));
 });
