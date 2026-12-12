@@ -141,7 +141,6 @@ defineOptions({
                     <tr>
                         <th scope="col">Fecha</th>
                         <th scope="col">Documento</th>
-                        <th scope="col">Cliente</th>
                         <th scope="col">Tipo</th>
                         <th scope="col">N.º comparendo</th>
                         <th scope="col">Pago</th>
@@ -159,7 +158,6 @@ defineOptions({
                             {{ registro.tipo_documento }}
                             {{ registro.numero_documento }}
                         </td>
-                        <td>{{ registro.nombre_cliente }}</td>
                         <td>{{ registro.codigo_infraccion }}</td>
                         <td>{{ registro.numero_comparendo }}</td>
                         <td>{{ etiquetaFormaPago(registro.forma_pago) }}</td>
@@ -191,7 +189,7 @@ defineOptions({
                     </tr>
                     <tr v-if="cursos.length === 0">
                         <td
-                            colspan="9"
+                            colspan="8"
                             class="px-4 py-6 text-center text-muted-foreground"
                         >
                             Esta sede aún no ha registrado cursos.

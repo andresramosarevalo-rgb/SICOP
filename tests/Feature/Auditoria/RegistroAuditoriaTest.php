@@ -26,7 +26,7 @@ test('al crear un registro queda constancia de sus valores, de quién lo hizo y 
     Auditoria::query()->delete();
 
     $this->actingAs($this->gerente);
-    $curso = Curso::factory()->for($sede)->create(['nombre_cliente' => 'Carlos Pérez', 'fecha' => '2026-10-23', 'valor_curso' => 350000]);
+    $curso = Curso::factory()->for($sede)->create(['numero_documento' => '1006123456', 'fecha' => '2026-10-23', 'valor_curso' => 350000]);
 
     $auditoria = Auditoria::firstOrFail();
 
@@ -34,12 +34,12 @@ test('al crear un registro queda constancia de sus valores, de quién lo hizo y 
         ->evento->toBe('creado')
         ->modulo->toBe('pos')
         ->etiqueta->toBe('Curso')
-        ->descripcion->toBe('Carlos Pérez · 2026-10-23')
+        ->descripcion->toBe('CC 1006123456 · 2026-10-23')
         ->user_id->toBe($this->gerente->id)
         ->sede_id->toBe($sede->id)
         ->auditable_type->toBe(Curso::class)
         ->auditable_id->toBe($curso->id)
-        ->and($auditoria->cambios['nombre_cliente'])->toBe(['antes' => null, 'despues' => 'Carlos Pérez'])
+        ->and($auditoria->cambios['numero_documento'])->toBe(['antes' => null, 'despues' => '1006123456'])
         ->and($auditoria->cambios)->not->toHaveKeys(['id', 'created_at', 'updated_at']);
 });
 

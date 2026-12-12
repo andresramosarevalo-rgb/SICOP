@@ -69,19 +69,6 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
             />
             <InputError :message="errors.numero_documento" />
         </div>
-        <div class="col-span-full flex flex-col gap-2">
-            <Label for="nombre_cliente" :class="claseEtiqueta"
-                >Nombre del cliente</Label
-            >
-            <Input
-                class="campo-sicop"
-                id="nombre_cliente"
-                name="nombre_cliente"
-                :default-value="curso?.nombre_cliente"
-                required
-            />
-            <InputError :message="errors.nombre_cliente" />
-        </div>
         <h2
             class="col-span-full mt-2 border-b border-line-faint pb-3 font-heading text-base leading-[normal] font-bold"
         >
@@ -174,20 +161,6 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 required
             />
             <InputError :message="errors.celular" />
-        </div>
-        <div class="flex flex-col gap-2">
-            <Label for="correo" :class="claseEtiqueta"
-                >Correo electrónico</Label
-            >
-            <Input
-                class="campo-sicop"
-                id="correo"
-                name="correo"
-                type="email"
-                :default-value="curso?.correo"
-                required
-            />
-            <InputError :message="errors.correo" />
         </div>
         <div class="flex flex-col gap-2">
             <Label for="numero_certificado" :class="claseEtiqueta"
