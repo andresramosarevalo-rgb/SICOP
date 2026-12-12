@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Pos;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Pos\FiltrarPorDiaRequest;
+use App\Http\Requests\Pos\FiltrarVentasRequest;
+use App\Models\Sede;
 use App\Models\Soat;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -11,22 +12,27 @@ use Inertia\Response;
 class SoatConsolidadoController extends Controller
 {
     /**
-     * Muestra los SOAT de todas las sedes en un día; sin fecha, los de hoy.
+     * Muestra los SOAT de las sedes en un rango de fechas; sin fechas, los de hoy.
      */
-    public function __invoke(FiltrarPorDiaRequest $request): Response
+    public function __invoke(FiltrarVentasRequest $request): Response
     {
-        $fecha = $request->validated('fecha') ?? today()->toDateString();
+        $rango = $request->rango();
+        $sedeId = $request->sedeId();
 
         $soats = Soat::query()
             ->visiblesPara($request->user())
             ->with('sede:id,nombre,ciudad')
-            ->whereDate('fecha', $fecha)
+            ->whereBetween('fecha', $rango)
+            ->when($sedeId, fn ($query) => $query->where('sede_id', $sedeId))
             ->orderBy('sede_id')
+            ->orderBy('fecha')
             ->orderBy('id')
             ->get();
 
         return Inertia::render('Pos/Soats/Consolidado', [
-            'fecha' => $fecha,
+            ...$rango,
+            'sedeId' => $sedeId,
+            'sedes' => Sede::query()->visiblesPara($request->user())->orderBy('nombre')->get(['id', 'nombre']),
             'soats' => $soats,
             'valorTotal' => $soats->sum(fn (Soat $soat) => (float) $soat->valor_soat),
         ]);

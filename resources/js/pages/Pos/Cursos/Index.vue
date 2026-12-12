@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import FiltroVentas from '@/components/Pos/FiltroVentas.vue';
 import ImportarExcel from '@/components/Pos/ImportarExcel.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
@@ -15,36 +16,24 @@ import type { Curso, Sede } from '@/types';
 
 const props = defineProps<{
     sede: Sede;
+    desde: string | null;
+    hasta: string | null;
     cursos: Curso[];
+    resumenHoy: { cantidad: number; valor: number; con_descuento: number };
 }>();
-
-const hoy = new Date().toLocaleDateString('en-CA');
-
-const cursosDeHoy = computed(() =>
-    props.cursos.filter((curso) => curso.fecha === hoy),
-);
 
 const resumen = computed(() => [
     {
         titulo: 'Cursos registrados hoy',
-        valor: String(cursosDeHoy.value.length),
+        valor: String(props.resumenHoy.cantidad),
     },
     {
         titulo: 'Valor del día',
-        valor: formatearPesos(
-            cursosDeHoy.value.reduce(
-                (total, curso) => total + Number(curso.valor_curso),
-                0,
-            ),
-        ),
+        valor: formatearPesos(props.resumenHoy.valor),
     },
     {
         titulo: 'Con descuento',
-        valor: String(
-            cursosDeHoy.value.filter(
-                (curso) => Number(curso.porcentaje_descuento) > 0,
-            ).length,
-        ),
+        valor: String(props.resumenHoy.con_descuento),
     },
 ]);
 
@@ -135,6 +124,12 @@ defineOptions({
             etiqueta="cursos"
         />
 
+        <FiltroVentas
+            :ruta="pos.sedes.cursos.index.url(props.sede.id)"
+            :desde="desde"
+            :hasta="hasta"
+        />
+
         <PanelTabla titulo="Cursos registrados" :indice="5">
             <table class="min-w-[900px]">
                 <thead>
@@ -192,7 +187,11 @@ defineOptions({
                             colspan="8"
                             class="px-4 py-6 text-center text-muted-foreground"
                         >
-                            Esta sede aún no ha registrado cursos.
+                            {{
+                                desde || hasta
+                                    ? 'No hay registros en el rango elegido.'
+                                    : 'Esta sede aún no ha registrado cursos.'
+                            }}
                         </td>
                     </tr>
                 </tbody>

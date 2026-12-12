@@ -33,7 +33,7 @@ test('el CSV de cursos trae los cursos de todas las sedes del día elegido', fun
     Curso::factory()->for($otraSede)->create(['fecha' => '2026-10-15']);
     Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-16']);
 
-    $respuesta = $this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => '2026-10-15']));
+    $respuesta = $this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']));
 
     $respuesta->assertOk()->assertDownload('cursos-2026-10-15.csv');
     expect($respuesta->headers->get('Content-Type'))->toContain('text/csv');
@@ -64,7 +64,7 @@ test('el CSV de cursos trae los cursos de todas las sedes del día elegido', fun
 test('el CSV lleva la marca UTF-8 para que Excel muestre bien las tildes', function () {
     Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'secretaria_transito' => 'Tránsito de Peña']);
 
-    $contenido = $this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => '2026-10-15']))->streamedContent();
+    $contenido = $this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))->streamedContent();
 
     expect(str_starts_with($contenido, "\xEF\xBB\xBF"))->toBeTrue()
         ->and($contenido)->toContain('Tránsito de Peña')->toContain('Secretaría de tránsito');
@@ -74,7 +74,7 @@ test('el CSV lleva la marca UTF-8 para que Excel muestre bien las tildes', funct
 test('los decimales usan coma como en Excel en español', function () {
     Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'valor_curso' => 350000.5, 'valor_efectivo' => 350000.5]);
 
-    $filas = leerCsv($this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => '2026-10-15']))->streamedContent());
+    $filas = leerCsv($this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))->streamedContent());
 
     expect($filas[1][12])->toBe('350000,5');
 });
@@ -84,8 +84,8 @@ test('un texto que parece fórmula se neutraliza para que Excel no lo ejecute', 
     Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'secretaria_transito' => '=HYPERLINK("http://malo.example","clic")']);
     Soat::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'nombre_cliente' => '+CMD', 'correo' => '@otro.com']);
 
-    $cursos = leerCsv($this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => '2026-10-15']))->streamedContent());
-    $soats = leerCsv($this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['fecha' => '2026-10-15']))->streamedContent());
+    $cursos = leerCsv($this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))->streamedContent());
+    $soats = leerCsv($this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))->streamedContent());
 
     expect($cursos[1][8])->toStartWith("'=")
         ->and($soats[1][5])->toBe("'+CMD")
@@ -96,7 +96,7 @@ test('un texto que parece fórmula se neutraliza para que Excel no lo ejecute', 
 test('un celular con prefijo internacional se exporta sin alterar', function () {
     Soat::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'celular' => '+573001234567', 'nombre_cliente' => '-1+1']);
 
-    $soats = leerCsv($this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['fecha' => '2026-10-15']))->streamedContent());
+    $soats = leerCsv($this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))->streamedContent());
 
     expect($soats[1][6])->toBe('+573001234567')
         ->and($soats[1][5])->toBe("'-1+1");
@@ -115,7 +115,7 @@ test('sin fecha el CSV trae los registros de hoy y el nombre lleva la fecha', fu
 
 // Issue #82, criterio 1
 test('un día sin registros descarga solo los encabezados', function () {
-    expect(leerCsv($this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => '2026-01-01']))->streamedContent()))->toHaveCount(1);
+    expect(leerCsv($this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['desde' => '2026-01-01', 'hasta' => '2026-01-01']))->streamedContent()))->toHaveCount(1);
 });
 
 // Issue #82, criterio 1
@@ -126,7 +126,7 @@ test('el CSV de SOAT trae los SOAT de todas las sedes del día elegido', functio
     ]);
     Soat::factory()->for($this->sede)->create(['fecha' => '2026-10-16']);
 
-    $respuesta = $this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['fecha' => '2026-10-15']));
+    $respuesta = $this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']));
 
     $respuesta->assertOk()->assertDownload('soat-2026-10-15.csv');
 
@@ -146,8 +146,8 @@ test('el CSV de SOAT trae los SOAT de todas las sedes del día elegido', functio
 
 // Issue #82, criterio 4
 test('la fecha de la exportación debe ser válida', function () {
-    $this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => 'ayer']))->assertSessionHasErrors('fecha');
-    $this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['fecha' => 'ayer']))->assertSessionHasErrors('fecha');
+    $this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['desde' => 'ayer', 'hasta' => 'ayer']))->assertSessionHasErrors(['desde', 'hasta']);
+    $this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['desde' => 'ayer', 'hasta' => 'ayer']))->assertSessionHasErrors(['desde', 'hasta']);
 });
 
 // Issue #82, criterio 4
@@ -248,8 +248,8 @@ test('exportar las ventas del día no consulta la sede por cada fila', function 
         $consultasDeSedes += str_contains($consulta->sql, 'from "sedes"') ? 1 : 0;
     });
 
-    $this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['fecha' => '2026-10-15']))->streamedContent();
-    $this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['fecha' => '2026-10-15']))->streamedContent();
+    $this->actingAs($this->gerente)->get(route('pos.cursos.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))->streamedContent();
+    $this->actingAs($this->gerente)->get(route('pos.soats.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))->streamedContent();
 
     expect($consultasDeSedes)->toBeLessThanOrEqual(2);
 });

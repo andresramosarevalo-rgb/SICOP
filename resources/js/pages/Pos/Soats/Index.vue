@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import FiltroVentas from '@/components/Pos/FiltroVentas.vue';
 import ImportarExcel from '@/components/Pos/ImportarExcel.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
@@ -15,32 +16,24 @@ import type { Soat, Sede } from '@/types';
 
 const props = defineProps<{
     sede: Sede;
+    desde: string | null;
+    hasta: string | null;
     soats: Soat[];
+    resumenHoy: { cantidad: number; valor: number; con_datafono: number };
 }>();
 
-const hoy = new Date().toLocaleDateString('en-CA');
-
-const soatsDeHoy = computed(() =>
-    props.soats.filter((soat) => soat.fecha === hoy),
-);
-
 const resumen = computed(() => [
-    { titulo: 'SOAT registrados hoy', valor: String(soatsDeHoy.value.length) },
+    {
+        titulo: 'SOAT registrados hoy',
+        valor: String(props.resumenHoy.cantidad),
+    },
     {
         titulo: 'Valor del día',
-        valor: formatearPesos(
-            soatsDeHoy.value.reduce(
-                (total, soat) => total + Number(soat.valor_soat),
-                0,
-            ),
-        ),
+        valor: formatearPesos(props.resumenHoy.valor),
     },
     {
         titulo: 'Pagados con datáfono',
-        valor: String(
-            soatsDeHoy.value.filter((soat) => soat.forma_pago === 'datafono')
-                .length,
-        ),
+        valor: String(props.resumenHoy.con_datafono),
     },
 ]);
 
@@ -131,6 +124,12 @@ defineOptions({
             etiqueta="SOAT"
         />
 
+        <FiltroVentas
+            :ruta="pos.sedes.soats.index.url(props.sede.id)"
+            :desde="desde"
+            :hasta="hasta"
+        />
+
         <PanelTabla titulo="SOAT registrados" :indice="5">
             <table class="min-w-[900px]">
                 <thead>
@@ -180,7 +179,11 @@ defineOptions({
                             colspan="7"
                             class="px-4 py-6 text-center text-muted-foreground"
                         >
-                            Esta sede aún no ha registrado SOAT.
+                            {{
+                                desde || hasta
+                                    ? 'No hay registros en el rango elegido.'
+                                    : 'Esta sede aún no ha registrado SOAT.'
+                            }}
                         </td>
                     </tr>
                 </tbody>

@@ -25,20 +25,20 @@ test('el administrador de sede solo ve los cursos y SOAT de su sede', function (
     Soat::factory()->for($this->sedeB)->create(['fecha' => '2026-10-15']);
 
     $this->actingAs($this->administradorA)
-        ->get(route('pos.cursos.index', ['fecha' => '2026-10-15']))
+        ->get(route('pos.cursos.index', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))
         ->assertInertia(fn (Assert $page) => $page
             ->has('cursos', 1)
             ->where('cursos.0.sede.nombre', 'Sede A'));
 
-    $this->get(route('pos.soats.index', ['fecha' => '2026-10-15']))
+    $this->get(route('pos.soats.index', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))
         ->assertInertia(fn (Assert $page) => $page
             ->has('soats', 1)
             ->where('soats.0.sede.nombre', 'Sede A'));
 
-    $csv = $this->get(route('pos.cursos.exportar', ['fecha' => '2026-10-15']))->streamedContent();
+    $csv = $this->get(route('pos.cursos.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))->streamedContent();
     expect($csv)->toContain('Sede A')->not->toContain('Sede B');
 
-    $csv = $this->get(route('pos.soats.exportar', ['fecha' => '2026-10-15']))->streamedContent();
+    $csv = $this->get(route('pos.soats.exportar', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))->streamedContent();
     expect($csv)->toContain('Sede A')->not->toContain('Sede B');
 });
 
@@ -133,7 +133,7 @@ test('el super administrador ve todas las sedes en POS y auditoría', function (
     Auditoria::factory()->create(['sede_id' => $this->sedeB->id]);
 
     $this->actingAs($this->superAdmin)
-        ->get(route('pos.cursos.index', ['fecha' => '2026-10-15']))
+        ->get(route('pos.cursos.index', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))
         ->assertInertia(fn (Assert $page) => $page->has('cursos', 2));
 
     $this->get(route('pos.tarifas.index'))

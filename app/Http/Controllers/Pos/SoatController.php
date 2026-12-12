@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pos;
 use App\Enums\FormaPago;
 use App\Enums\TipoDocumento;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pos\FiltrarVentasRequest;
 use App\Http\Requests\Pos\StoreSoatRequest;
 use App\Http\Requests\Pos\UpdateSoatRequest;
 use App\Models\CierreCaja;
@@ -19,15 +20,32 @@ use Inertia\Response;
 class SoatController extends Controller
 {
     /**
-     * Muestra los SOAT de la sede, los más recientes primero.
+     * Muestra los SOAT de la sede, los más recientes primero; sin fechas, todos. El resumen es
+     * siempre el de hoy, aunque se filtre otro rango.
      */
-    public function index(Sede $sede): Response
+    public function index(FiltrarVentasRequest $request, Sede $sede): Response
     {
-        Gate::authorize('operar-sede', $sede);
+        $desde = $request->validated('desde');
+        $hasta = $request->validated('hasta');
+
+        $soats = $sede->soats()
+            ->when($desde, fn ($query) => $query->where('fecha', '>=', $desde))
+            ->when($hasta, fn ($query) => $query->where('fecha', '<=', $hasta))
+            ->orderByDesc('fecha')
+            ->orderByDesc('id')
+            ->get();
+        $deHoy = $sede->soats()->whereDate('fecha', today(CierreCaja::ZONA_HORARIA))->get();
 
         return Inertia::render('Pos/Soats/Index', [
             'sede' => $sede,
-            'soats' => $sede->soats()->orderByDesc('fecha')->orderByDesc('id')->get(),
+            'desde' => $desde,
+            'hasta' => $hasta,
+            'soats' => $soats,
+            'resumenHoy' => [
+                'cantidad' => $deHoy->count(),
+                'valor' => $deHoy->sum(fn (Soat $soat) => (float) $soat->valor_soat),
+                'con_datafono' => $deHoy->where('forma_pago', FormaPago::Datafono)->count(),
+            ],
         ]);
     }
 

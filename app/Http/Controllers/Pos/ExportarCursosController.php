@@ -4,29 +4,31 @@ namespace App\Http\Controllers\Pos;
 
 use App\Actions\Pos\EscribirCsv;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Pos\FiltrarPorDiaRequest;
+use App\Http\Requests\Pos\FiltrarVentasRequest;
 use App\Models\Curso;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportarCursosController extends Controller
 {
     /**
-     * Descarga en CSV los cursos de todas las sedes en un día; sin fecha, los de hoy.
+     * Descarga en CSV los cursos de las sedes en un rango de fechas; sin fechas, los de hoy.
      */
-    public function __invoke(FiltrarPorDiaRequest $request, EscribirCsv $escribirCsv): StreamedResponse
+    public function __invoke(FiltrarVentasRequest $request, EscribirCsv $escribirCsv): StreamedResponse
     {
-        $fecha = $request->validated('fecha') ?? today()->toDateString();
+        $sedeId = $request->sedeId();
 
         $cursos = Curso::query()
             ->visiblesPara($request->user())
             ->with('sede:id,nombre,ciudad')
-            ->whereDate('fecha', $fecha)
+            ->whereBetween('fecha', $request->rango())
+            ->when($sedeId, fn ($query) => $query->where('sede_id', $sedeId))
             ->orderBy('sede_id')
+            ->orderBy('fecha')
             ->orderBy('id')
             ->lazy();
 
         return $escribirCsv->ejecutar(
-            "cursos-{$fecha}.csv",
+            $request->nombreArchivo('cursos'),
             [
                 'Fecha', 'Sede', 'Ciudad', 'Tipo de documento', 'Número de documento', 'Celular',
                 'Número de certificado', 'Número de comparendo', 'Secretaría de tránsito', 'Hora de inicio',
