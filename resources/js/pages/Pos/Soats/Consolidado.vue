@@ -13,7 +13,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Punto de venta', href: pos.inicio.index() },
-            { title: 'SOAT de todas las sedes', href: '' },
+            { title: 'Consolidado SOATS', href: '' },
         ],
     },
 });
@@ -32,7 +32,7 @@ function filtrarPorDia(fecha: string | number): void {
 </script>
 
 <template>
-    <Head title="SOAT de todas las sedes" />
+    <Head title="Consolidado SOATS" />
 
     <PaginaPos>
         <header
@@ -43,7 +43,7 @@ function filtrarPorDia(fecha: string | number): void {
                 <h1
                     class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
                 >
-                    SOAT de todas las sedes
+                    Consolidado SOATS
                 </h1>
                 <p class="text-[17px] leading-[1.6] text-muted-foreground">
                     SOAT registrados por todas las sedes en un día.

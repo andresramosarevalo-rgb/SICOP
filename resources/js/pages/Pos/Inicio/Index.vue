@@ -34,13 +34,13 @@ const todasLasSecciones = [
         href: pos.sedes.index(),
     },
     {
-        titulo: 'Cursos de todas las sedes',
+        titulo: 'Consolidado Sedes',
         icono: GraduationCap,
         detalle: 'Cursos registrados por todas las sedes en un día.',
         href: pos.cursos.index(),
     },
     {
-        titulo: 'SOAT de todas las sedes',
+        titulo: 'Consolidado SOATS',
         icono: CarFront,
         detalle: 'SOAT registrados por todas las sedes en un día.',
         href: pos.soats.index(),
