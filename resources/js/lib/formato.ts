@@ -95,12 +95,45 @@ export function formatearMiles(valor: string): string {
     return decimales === undefined ? conPuntos : `${conPuntos},${decimales}`;
 }
 
+const ZONA_HORARIA = 'America/Bogota';
+
+const formatoHora = new Intl.DateTimeFormat('es-CO', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: ZONA_HORARIA,
+});
+
 /**
- * Fecha guardada como `2026-11-21` o con hora (`2026-11-21T00:00:00.000000Z`) lista para mostrar,
- * por ejemplo `21/11/2026`.
+ * Día de un momento en Colombia como `2026-11-21`, sin importar la zona horaria del equipo.
+ */
+function diaEnColombia(momento: Date): string {
+    return momento.toLocaleDateString('en-CA', { timeZone: ZONA_HORARIA });
+}
+
+/**
+ * Día de hoy en Colombia como `2026-11-21`, para los campos de fecha.
+ */
+export function hoy(): string {
+    return diaEnColombia(new Date());
+}
+
+/**
+ * Fecha y hora de Colombia de un momento enviado por el servidor, por ejemplo `21/11/2026 15:30`.
+ */
+export function formatearFechaHora(momento: string): string {
+    return `${formatearFecha(momento)} ${formatoHora.format(new Date(momento))}`;
+}
+
+/**
+ * Fecha guardada como `2026-11-21` o con hora (`2026-11-21T05:00:00.000000Z`) lista para mostrar,
+ * por ejemplo `21/11/2026`. Con hora, es el día de ese momento en Colombia.
  */
 export function formatearFecha(fecha: string): string {
-    const [anio, mes, dia] = fecha.slice(0, 10).split('-');
+    const soloDia = fecha.includes('T')
+        ? diaEnColombia(new Date(fecha))
+        : fecha.slice(0, 10);
+    const [anio, mes, dia] = soloDia.split('-');
 
     return anio && mes && dia ? `${dia}/${mes}/${anio}` : fecha;
 }

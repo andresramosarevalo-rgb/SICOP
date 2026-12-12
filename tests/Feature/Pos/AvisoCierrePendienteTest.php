@@ -7,6 +7,7 @@ use App\Models\GastoCaja;
 use App\Models\Sede;
 use App\Models\Soat;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -44,10 +45,10 @@ test('no avisa el día de hoy, los días cerrados, los días sin movimiento ni l
 test('el aviso aparece al pasar la medianoche de Colombia, no la de UTC', function () {
     Curso::factory()->for($this->sede)->create(['fecha' => '2026-12-12']);
 
-    $this->travelTo('2026-12-13 04:59:00');
+    $this->travelTo(CarbonImmutable::parse('2026-12-13 04:59:00', 'UTC'));
     assertDiasSinCerrar($this->cajero, []);
 
-    $this->travelTo('2026-12-13 05:00:00');
+    $this->travelTo(CarbonImmutable::parse('2026-12-13 05:00:00', 'UTC'));
     assertDiasSinCerrar($this->cajero, ['2026-12-12']);
 });
 

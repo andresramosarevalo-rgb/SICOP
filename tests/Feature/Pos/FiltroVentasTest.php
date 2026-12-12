@@ -4,6 +4,7 @@ use App\Models\Curso;
 use App\Models\Sede;
 use App\Models\Soat;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -91,7 +92,7 @@ test('el cajero filtra el listado de su sede y las cifras de hoy no cambian con 
 })->with('ventas');
 
 test('las cifras de hoy usan el día de Colombia aunque en UTC ya sea mañana', function () {
-    $this->travelTo('2026-10-21 01:00:00');
+    $this->travelTo(CarbonImmutable::parse('2026-10-21 01:00:00', 'UTC'));
     Curso::factory()->for($this->sedeA)->create(['fecha' => '2026-10-20', 'valor_curso' => 300000, 'porcentaje_descuento' => 50]);
 
     $this->actingAs($this->cajeroA)

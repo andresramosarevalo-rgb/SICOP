@@ -3,6 +3,7 @@ import InputError from '@/components/InputError.vue';
 import InputDinero from '@/components/InputDinero.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { hoy } from '@/lib/formato';
 import CamposPago from '@/components/Pos/CamposPago.vue';
 import type { Opcion, OpcionTipoDocumento, Soat } from '@/types';
 
@@ -12,8 +13,6 @@ defineProps<{
     formasPago: Opcion[];
     soat?: Soat;
 }>();
-
-const hoy = new Date().toLocaleDateString('en-CA');
 
 const claseSelect = 'campo-sicop';
 
@@ -91,8 +90,8 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 id="fecha"
                 name="fecha"
                 type="date"
-                :max="hoy"
-                :default-value="soat?.fecha ?? hoy"
+                :max="hoy()"
+                :default-value="soat?.fecha ?? hoy()"
                 required
             />
             <InputError :message="errors.fecha" />

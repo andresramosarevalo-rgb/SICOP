@@ -12,13 +12,13 @@ class ConsultarDiasSinCerrar
 {
     /**
      * Días anteriores a hoy en los que la sede vendió o registró gastos y no cerró la caja, del más
-     * antiguo al más reciente. El día termina a la medianoche de Colombia.
+     * antiguo al más reciente.
      *
      * @return list<string>
      */
     public function ejecutar(Sede $sede): array
     {
-        $hoy = today(CierreCaja::ZONA_HORARIA)->toDateString();
+        $hoy = today()->toDateString();
 
         $conMovimiento = CierreCaja::query()->whereHas('gastos')->select('fecha')->where('sede_id', $sede->id)->where('fecha', '<', $hoy)->toBase()
             ->union(Curso::query()->select('fecha')->where('sede_id', $sede->id)->where('fecha', '<', $hoy)->toBase())

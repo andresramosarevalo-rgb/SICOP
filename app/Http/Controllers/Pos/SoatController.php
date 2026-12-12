@@ -34,7 +34,7 @@ class SoatController extends Controller
             ->orderByDesc('fecha')
             ->orderByDesc('id')
             ->get();
-        $deHoy = $sede->soats()->whereDate('fecha', today(CierreCaja::ZONA_HORARIA))->get();
+        $deHoy = $sede->soats()->whereDate('fecha', today())->get();
 
         return Inertia::render('Pos/Soats/Index', [
             'sede' => $sede,

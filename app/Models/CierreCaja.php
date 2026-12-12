@@ -57,11 +57,6 @@ class CierreCaja extends Model
     use Auditable, FiltraPorSede, HasFactory;
 
     /**
-     * Zona horaria de las sedes: la aplicación guarda las horas en UTC, pero el día de caja es el de Colombia.
-     */
-    public const ZONA_HORARIA = 'America/Bogota';
-
-    /**
      * La tabla asociada al modelo.
      *
      * @var string

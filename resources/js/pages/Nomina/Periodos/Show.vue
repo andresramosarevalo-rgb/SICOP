@@ -198,7 +198,7 @@ const claseBotonSecundario =
                                 "
                                 >{{
                                     recibo.fecha_envio
-                                        ? `Enviado ${formatearFecha(recibo.fecha_envio.slice(0, 10))}`
+                                        ? `Enviado ${formatearFecha(recibo.fecha_envio)}`
                                         : 'Pendiente'
                                 }}</span
                             >
@@ -318,7 +318,7 @@ const claseBotonSecundario =
                                 "
                                 >{{
                                     anterior.fecha_envio
-                                        ? `Enviado ${formatearFecha(anterior.fecha_envio.slice(0, 10))}`
+                                        ? `Enviado ${formatearFecha(anterior.fecha_envio)}`
                                         : 'No se envió'
                                 }}</span
                             >

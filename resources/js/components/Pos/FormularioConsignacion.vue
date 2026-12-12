@@ -6,13 +6,12 @@ import { Button } from '@/components/ui/button';
 import InputDinero from '@/components/InputDinero.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { hoy } from '@/lib/formato';
 
 defineProps<{
     sedeId: number;
     saldo: number;
 }>();
-
-const hoy = new Date().toLocaleDateString('en-CA');
 </script>
 
 <template>
@@ -35,8 +34,8 @@ const hoy = new Date().toLocaleDateString('en-CA');
                     name="fecha_consignacion"
                     type="date"
                     class="campo-sicop"
-                    :max="hoy"
-                    :default-value="hoy"
+                    :max="hoy()"
+                    :default-value="hoy()"
                     required
                 />
                 <InputError :message="errors.fecha_consignacion" />

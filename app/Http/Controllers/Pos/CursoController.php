@@ -39,7 +39,7 @@ class CursoController extends Controller
             ->orderByDesc('fecha')
             ->orderByDesc('id')
             ->get();
-        $deHoy = $sede->cursos()->whereDate('fecha', today(CierreCaja::ZONA_HORARIA))->get();
+        $deHoy = $sede->cursos()->whereDate('fecha', today())->get();
 
         return Inertia::render('Pos/Cursos/Index', [
             'sede' => $sede,
