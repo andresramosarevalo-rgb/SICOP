@@ -62,15 +62,16 @@ test('el administrador de sede solo ve el cierre y las consignaciones de su sede
 
     $this->get(route('pos.consignaciones.index', ['sede_id' => $this->sedeB->id]))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('sedeId', null)
-            ->where('dias', []));
+            ->where('sedeId', $this->sedeA->id)
+            ->has('dias', 1)
+            ->where('dias.0.valor_a_consignar', '100000.00'));
 });
 
 // Issue #174, criterio 2: no opera registros de otra sede.
 test('el administrador de sede no opera registros de otra sede', function () {
     $curso = Curso::factory()->for($this->sedeB)->create();
     $cierre = CierreCaja::factory()->cerrado()->for($this->sedeB)->create(['valor_a_consignar' => 50000]);
-    $consignacion = Consignacion::factory()->for($cierre, 'cierreCaja')->create();
+    $consignacion = Consignacion::factory()->for($this->sedeB)->create();
 
     $this->actingAs($this->administradorA)
         ->get(route('pos.sedes.cursos.index', $this->sedeB))->assertForbidden();
@@ -78,7 +79,7 @@ test('el administrador de sede no opera registros de otra sede', function () {
     $this->get(route('pos.sedes.cierre.show', $this->sedeB))->assertForbidden();
     $this->post(route('pos.sedes.cierre.reabrir', $this->sedeB), ['fecha' => $cierre->fecha->toDateString()])->assertForbidden();
     $this->delete(route('pos.consignaciones.destroy', $consignacion))->assertForbidden();
-    $this->post(route('pos.cierre.consignacion.store', CierreCaja::factory()->cerrado()->for($this->sedeB)->create(['fecha' => today()->subDay(), 'valor_a_consignar' => 10000])))->assertForbidden();
+    $this->post(route('pos.sedes.consignaciones.store', $this->sedeB))->assertForbidden();
 
     $this->assertDatabaseHas('consignaciones', ['id' => $consignacion->id]);
 });

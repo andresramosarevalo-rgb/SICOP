@@ -11,10 +11,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Consignación al banco del efectivo de un día cerrado: una por sede y por día.
+ * Consignación al banco del efectivo acumulado de una sede. `cierre_caja_id` queda solo en las
+ * antiguas, que se registraban por día.
  *
  * @property int $id
- * @property int $cierre_caja_id
+ * @property int $sede_id
+ * @property int|null $cierre_caja_id
  * @property Carbon $fecha_consignacion
  * @property string $valor_consignado
  * @property string $referencia
@@ -24,7 +26,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['cierre_caja_id', 'fecha_consignacion', 'valor_consignado', 'referencia', 'ruta_soporte', 'nombre_soporte', 'registrado_por'])]
+#[Fillable(['sede_id', 'fecha_consignacion', 'valor_consignado', 'referencia', 'ruta_soporte', 'nombre_soporte', 'registrado_por'])]
 class Consignacion extends Model
 {
     /** @use HasFactory<ConsignacionFactory> */
@@ -38,13 +40,23 @@ class Consignacion extends Model
     protected $table = 'consignaciones';
 
     /**
-     * Cierre de caja cuyo efectivo se consignó.
+     * Sede que consignó el efectivo.
      *
-     * @return BelongsTo<CierreCaja, $this>
+     * @return BelongsTo<Sede, $this>
      */
-    public function cierreCaja(): BelongsTo
+    public function sede(): BelongsTo
     {
-        return $this->belongsTo(CierreCaja::class);
+        return $this->belongsTo(Sede::class);
+    }
+
+    /**
+     * Usuario que registró la consignación.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function registradoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'registrado_por');
     }
 
     /**
@@ -58,7 +70,7 @@ class Consignacion extends Model
             'modulo' => 'pos',
             'etiqueta' => 'Consignación',
             'descripcion' => "Referencia {$this->referencia}",
-            'sede_id' => $this->cierreCaja?->sede_id,
+            'sede_id' => $this->sede_id,
         ];
     }
 

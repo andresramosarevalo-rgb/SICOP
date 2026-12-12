@@ -99,18 +99,19 @@ export type Consignacion = {
     valor_consignado: string;
     referencia: string;
     nombre_soporte: string;
+    registrado_por: { id: number; name: string };
 };
 
 export type FilaSaldoConsignacion = {
     sede: Pick<Sede, 'id' | 'nombre' | 'ciudad'>;
-    valor_a_consignar: string;
-    valor_consignado: string;
-    dias_sin_consignar: number;
+    valor_acumulado: number;
+    valor_consignado: number;
+    valor_gastado_sin_cerrar: number;
+    valor_saldo: number;
 };
 
-export type DiaPorConsignar = {
+export type DiaCerrado = {
     id: number;
     fecha: string;
     valor_a_consignar: string;
-    consignacion: Consignacion | null;
 };

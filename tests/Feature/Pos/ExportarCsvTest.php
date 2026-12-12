@@ -2,7 +2,6 @@
 
 use App\Enums\Rol;
 use App\Models\CierreCaja;
-use App\Models\Consignacion;
 use App\Models\Curso;
 use App\Models\Sede;
 use App\Models\Soat;
@@ -165,7 +164,7 @@ test('el usuario de una sede no puede exportar y el visitante va al login', func
 test('el CSV de cierres trae el arqueo de cada sede y marca las que no cerraron', function () {
     $bogota = Sede::factory()->create(['nombre' => 'Sede Bogotá']);
     Sede::factory()->create(['nombre' => 'Sede Zulia', 'es_activa' => false]);
-    $cierre = CierreCaja::factory()->cerrado()->for($this->sede)->create([
+    CierreCaja::factory()->cerrado()->for($this->sede)->create([
         'fecha' => '2026-10-15', 'valor_base_caja' => 200000, 'valor_efectivo_ventas' => 680000, 'valor_pago_gestores' => 30000,
         'valor_gastos' => 50000, 'valor_efectivo_esperado' => 800000, 'valor_efectivo_contado' => 790000,
         'valor_diferencia_efectivo' => -10000, 'valor_ventas_datafono' => 100000, 'valor_reportado_datafono' => 100000,
@@ -173,7 +172,6 @@ test('el CSV de cierres trae el arqueo de cada sede y marca las que no cerraron'
         'valor_a_consignar' => 590000, 'justificacion' => 'Faltó un recibo', 'cerrado_por' => $this->gerente->id,
         'cerrado_en' => '2026-10-15 17:45:00',
     ]);
-    Consignacion::factory()->create(['cierre_caja_id' => $cierre->id, 'valor_consignado' => 590000, 'fecha_consignacion' => '2026-10-16', 'referencia' => 'REF-77']);
 
     $respuesta = $this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['fecha' => '2026-10-15']));
 
@@ -182,7 +180,7 @@ test('el CSV de cierres trae el arqueo de cada sede y marca las que no cerraron'
     $filas = leerCsv($respuesta->streamedContent());
 
     expect($filas)->toHaveCount(3)
-        ->and($filas[0])->toContain('Efectivo esperado', 'A consignar', 'Referencia de consignación')
+        ->and($filas[0])->toContain('Efectivo esperado', 'A consignar')
         ->and($filas[1])->toHaveCount(count($filas[0]))
         ->and($filas[1][1])->toBe('Sede Bogotá')
         ->and($filas[1][3])->toBe('Sin cerrar')
@@ -197,9 +195,6 @@ test('el CSV de cierres trae el arqueo de cada sede y marca las que no cerraron'
         ->and($filas[2][18])->toBe('Faltó un recibo')
         ->and($filas[2][19])->toBe($this->gerente->name)
         ->and($filas[2][20])->toBe('2026-10-15 17:45')
-        ->and($filas[2][21])->toBe('590000')
-        ->and($filas[2][22])->toBe('2026-10-16')
-        ->and($filas[2][23])->toBe('REF-77')
         ->and($bogota->exists)->toBeTrue();
 });
 

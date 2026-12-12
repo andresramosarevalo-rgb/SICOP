@@ -20,7 +20,7 @@ class CierreCajaController extends Controller
     /**
      * Muestra el resumen de caja de la sede en un día; sin fecha, el de hoy.
      */
-    public function show(ConsultarCierreRequest $request, Sede $sede, ResumirCajaDelDia $resumirCaja): Response
+    public function show(ConsultarCierreRequest $request, Sede $sede, ResumirCajaDelDia $resumirCaja, ReabrirCajaDelDia $reabrirCaja): Response
     {
         $fecha = $request->validated('fecha') ?? today()->toDateString();
 
@@ -43,8 +43,7 @@ class CierreCajaController extends Controller
             'valorEfectivoEsperado' => (float) $resumen['valor_base_caja'] + (float) $resumen['valor_efectivo_ventas'] - (float) $resumen['valor_pago_gestores'] - $valorGastos,
             'estaCerrado' => $cierre?->estaCerrado() ?? false,
             'cierre' => $cierre?->estaCerrado() ? $cierre->load('cerradoPor:id,name') : null,
-            'consignacion' => $cierre?->estaCerrado() ? $cierre->consignacion : null,
-            'cierreId' => $cierre?->id,
+            'yaSeConsigno' => $cierre?->estaCerrado() ? $reabrirCaja->yaSeConsigno($cierre) : false,
         ]);
     }
 

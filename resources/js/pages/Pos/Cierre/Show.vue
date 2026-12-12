@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { Form, Head, router, usePage } from '@inertiajs/vue3';
+import { Form, Head, Link, router, usePage } from '@inertiajs/vue3';
 import CierreCajaController from '@/actions/App/Http/Controllers/Pos/CierreCajaController';
-import ConsignacionController from '@/actions/App/Http/Controllers/Pos/ConsignacionController';
 import GastoCajaController from '@/actions/App/Http/Controllers/Pos/GastoCajaController';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
-import FormularioConsignacion from '@/components/Pos/FormularioConsignacion.vue';
 import FormularioArqueo from '@/components/Pos/FormularioArqueo.vue';
 import FormularioGasto from '@/components/Pos/FormularioGasto.vue';
 import ResultadoArqueo from '@/components/Pos/ResultadoArqueo.vue';
@@ -13,11 +11,10 @@ import ResumenCaja from '@/components/Pos/ResumenCaja.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatearFecha, formatearPesos } from '@/lib/formato';
+import { formatearPesos } from '@/lib/formato';
 import pos from '@/routes/pos';
 import type {
     CierreCaja,
-    Consignacion,
     GastoCaja,
     ResumenCaja as ResumenCajaDelDia,
     Sede,
@@ -34,8 +31,7 @@ const props = defineProps<{
     valorEfectivoEsperado: number;
     estaCerrado: boolean;
     cierre: CierreCaja | null;
-    consignacion: Consignacion | null;
-    cierreId: number | null;
+    yaSeConsigno: boolean;
 }>();
 
 defineOptions({
@@ -106,7 +102,7 @@ function cambiarDia(fecha: string | number): void {
                 <Form
                     v-if="
                         cierre &&
-                        !consignacion &&
+                        !yaSeConsigno &&
                         page.props.auth.permisos.gestionarPos
                     "
                     v-bind="CierreCajaController.reabrir.form(sede.id)"
@@ -206,80 +202,26 @@ function cambiarDia(fecha: string | number): void {
 
         <section
             v-if="cierre"
-            class="rv flex flex-col gap-[18px] rounded-[22px] border bg-card px-7 py-6"
+            class="rv flex flex-wrap items-center justify-between gap-4 rounded-[22px] border bg-card px-7 py-6"
             style="--i: 5"
         >
-            <h2 class="font-heading text-lg leading-[normal] font-bold">
-                Consignación
-            </h2>
-
-            <div v-if="consignacion" class="flex flex-col gap-2 text-sm">
-                <p>
-                    {{ formatearPesos(consignacion.valor_consignado) }}
-                    consignados el
-                    {{ formatearFecha(consignacion.fecha_consignacion) }} ·
-                    referencia {{ consignacion.referencia }}
-                </p>
-                <p>
-                    <a
-                        :href="pos.consignaciones.soporte.url(consignacion.id)"
-                        class="rounded-sm font-semibold text-success hover:underline"
-                        >{{ consignacion.nombre_soporte }}</a
-                    >
-                </p>
-                <p
-                    v-if="
-                        Number(cierre.valor_a_consignar) >
-                        Number(consignacion.valor_consignado)
+            <p class="text-sm text-muted-foreground">
+                El efectivo de este día se sumó al acumulado de la sede. Puede
+                consignarlo cuando quiera.
+            </p>
+            <Button
+                as-child
+                class="boton-plano h-12 rounded-full px-[26px] text-[15px] font-bold hover:bg-primary"
+            >
+                <Link
+                    :href="
+                        pos.consignaciones.index({
+                            query: { sede_id: sede.id },
+                        })
                     "
-                    class="text-muted-foreground"
+                    >Ir a consignaciones</Link
                 >
-                    Quedan por consignar
-                    {{
-                        formatearPesos(
-                            Number(cierre.valor_a_consignar) -
-                                Number(consignacion.valor_consignado),
-                        )
-                    }}.
-                </p>
-                <Form
-                    v-if="page.props.auth.permisos.gestionarPos"
-                    v-bind="
-                        ConsignacionController.destroy.form(consignacion.id)
-                    "
-                    v-slot="{ processing }"
-                >
-                    <Button
-                        variant="outline"
-                        :disabled="processing"
-                        class="boton-plano mt-1 min-h-9 rounded-[10px] border-line-strong bg-card px-3.5 text-[13px] font-semibold text-danger shadow-none hover:bg-card hover:text-danger dark:bg-card dark:hover:bg-card"
-                        >Eliminar consignación</Button
-                    >
-                </Form>
-            </div>
-
-            <template v-else>
-                <p
-                    v-if="Number(cierre.valor_a_consignar) <= 0"
-                    class="text-sm text-muted-foreground"
-                >
-                    Este día no hay efectivo por consignar.
-                </p>
-                <template v-else>
-                    <p class="text-sm text-muted-foreground">
-                        Aún no hay consignación registrada para este día.
-                        Pendiente de consignar:
-                        <span class="font-heading font-bold text-foreground">{{
-                            formatearPesos(cierre.valor_a_consignar)
-                        }}</span>
-                    </p>
-                    <FormularioConsignacion
-                        v-if="page.props.auth.permisos.gestionarPos && cierreId"
-                        :cierre-id="cierreId"
-                        :valor-a-consignar="cierre.valor_a_consignar"
-                    />
-                </template>
-            </template>
+            </Button>
         </section>
 
         <section

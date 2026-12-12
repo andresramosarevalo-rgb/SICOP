@@ -35,6 +35,8 @@ Route::middleware(['auth', 'verified'])
             Route::post('sedes/{sede}/cierre', [CierreCajaController::class, 'store'])->name('sedes.cierre.store');
             Route::post('sedes/{sede}/cierre/gastos', [GastoCajaController::class, 'store'])->name('sedes.cierre.gastos.store');
             Route::delete('cierre/gastos/{gasto}', [GastoCajaController::class, 'destroy'])->name('cierre.gastos.destroy');
+            Route::get('consignaciones', SaldoConsignacionController::class)->name('consignaciones.index');
+            Route::post('sedes/{sede}/consignaciones', [ConsignacionController::class, 'store'])->name('sedes.consignaciones.store');
             Route::get('consignaciones/{consignacion}/soporte', [ConsignacionController::class, 'soporte'])->name('consignaciones.soporte');
             Route::get('cierre/gastos/{gasto}/soporte', [GastoCajaController::class, 'soporte'])->name('cierre.gastos.soporte');
         });
@@ -51,8 +53,6 @@ Route::middleware(['auth', 'verified'])
             Route::get('soats', SoatConsolidadoController::class)->name('soats.index');
             Route::get('cierres', CierreCajaGeneralController::class)->name('cierres.index');
             Route::get('cierres/exportar', ExportarCierresController::class)->name('cierres.exportar');
-            Route::get('consignaciones', SaldoConsignacionController::class)->name('consignaciones.index');
-            Route::post('cierre/{cierre}/consignacion', [ConsignacionController::class, 'store'])->name('cierre.consignacion.store');
             Route::delete('consignaciones/{consignacion}', [ConsignacionController::class, 'destroy'])->name('consignaciones.destroy');
             Route::post('sedes/{sede}/cierre/reabrir', [CierreCajaController::class, 'reabrir'])->name('sedes.cierre.reabrir');
         });

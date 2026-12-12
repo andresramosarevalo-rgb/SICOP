@@ -83,6 +83,20 @@ defineOptions({
                     as-child
                     :class="claseBotonSecundario"
                 >
+                    <Link
+                        :href="
+                            pos.consignaciones.index({
+                                query: { sede_id: props.sede.id },
+                            })
+                        "
+                        >Consignaciones</Link
+                    >
+                </Button>
+                <Button
+                    variant="outline"
+                    as-child
+                    :class="claseBotonSecundario"
+                >
                     <Link :href="pos.sedes.soats.index(props.sede.id)"
                         >SOAT</Link
                     >

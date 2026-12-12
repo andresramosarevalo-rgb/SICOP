@@ -32,7 +32,6 @@ type IndicadoresPos = {
     soats: Venta;
     cierres_cerrados_mes: number;
     saldo_por_consignar: string;
-    dias_sin_consignar: number;
     tendencia: MesTendencia[];
 };
 
@@ -137,11 +136,7 @@ const tarjetasPos = computed(() =>
                   href: rutasPos.consignaciones.index(),
                   valor: props.pos.saldo_por_consignar,
                   moneda: true,
-                  detalle: `${props.pos.dias_sin_consignar} ${
-                      props.pos.dias_sin_consignar === 1
-                          ? 'día sin consignar'
-                          : 'días sin consignar'
-                  }`,
+                  detalle: 'Efectivo de días cerrados sin consignar',
               },
           ]
         : [],

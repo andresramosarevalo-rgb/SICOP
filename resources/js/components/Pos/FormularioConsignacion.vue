@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 defineProps<{
-    cierreId: number;
-    valorAConsignar: string;
+    sedeId: number;
+    saldo: number;
 }>();
 
 const hoy = new Date().toLocaleDateString('en-CA');
@@ -17,7 +17,7 @@ const hoy = new Date().toLocaleDateString('en-CA');
 
 <template>
     <Form
-        v-bind="ConsignacionController.store.form(cierreId)"
+        v-bind="ConsignacionController.store.form(sedeId)"
         class="flex flex-col gap-[18px]"
         v-slot="{ errors, processing }"
     >
@@ -47,14 +47,11 @@ const hoy = new Date().toLocaleDateString('en-CA');
                     class="text-sm leading-[normal] font-semibold"
                     >Valor consignado</Label
                 >
-                <Input
+                <InputDinero
                     id="valor_consignado"
                     name="valor_consignado"
-                    type="number"
-                    min="0"
-                    step="0.01"
                     class="campo-sicop"
-                    :default-value="Number(valorAConsignar)"
+                    :default-value="saldo"
                     required
                 />
                 <InputError :message="errors.valor_consignado" />
