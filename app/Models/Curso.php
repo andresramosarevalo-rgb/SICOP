@@ -60,6 +60,11 @@ class Curso extends Model
     public const PORCENTAJES_DESCUENTO = [25, 50];
 
     /**
+     * Horas que dura un curso; la hora de fin se calcula con ellas.
+     */
+    public const DURACION_HORAS = 2;
+
+    /**
      * La tabla asociada al modelo.
      *
      * @var string

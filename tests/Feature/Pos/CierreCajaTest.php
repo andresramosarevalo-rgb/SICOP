@@ -42,7 +42,6 @@ function datosCursoDelDia(): array
         'numero_comparendo' => '50001000000012345678',
         'secretaria_transito' => 'Secretaría de Tránsito de Villavicencio',
         'hora_inicio' => '08:00',
-        'hora_fin' => '10:00',
         'codigo_infraccion' => 'C',
         'valor_curso' => '350000',
         'porcentaje_descuento' => 50,

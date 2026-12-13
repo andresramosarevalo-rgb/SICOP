@@ -55,7 +55,6 @@ function filaCurso(array $cambios = []): array
         'numero_comparendo' => 'M-1',
         'secretaria_transito' => 'Tránsito de Cali',
         'hora_inicio' => '08:00',
-        'hora_fin' => '10:00',
         'referido' => 'Gestor',
         'codigo_infraccion' => 'C',
         'valor_curso' => 300000,
@@ -108,7 +107,8 @@ test('cada fila del Excel se guarda como un curso individual con el pago al gest
         ->valor_curso->toBe('300000.00')
         ->valor_efectivo->toBe('300000.00')
         ->valor_pago_gestor->toBe('20000.00')
-        ->hora_inicio->toBe('08:00:00');
+        ->hora_inicio->toBe('08:00:00')
+        ->hora_fin->toBe('10:00:00');
     expect(Curso::where('numero_documento', '555')->first())->valor_pago_gestor->toBe('0.00')->valor_datafono->toBe('100000.00');
 });
 
@@ -124,12 +124,12 @@ test('cada fila del Excel se guarda como un SOAT individual y la placa queda nor
 test('si una fila falla no se guarda ninguna y se indica la fila y el motivo', function () {
     importar($this->cajero, $this->sede, TipoImportacion::Cursos, excelDe(TipoImportacion::Cursos, [
         filaCurso(),
-        filaCurso(['celular' => null, 'hora_fin' => '07:00']),
+        filaCurso(['celular' => null, 'hora_inicio' => '22:30']),
     ]))->assertSessionHasErrors('importacion');
 
     expect(Curso::count())->toBe(0);
     $mensaje = session('errors')->first('importacion');
-    expect($mensaje)->toContain('Fila 3 · Celular')->toContain('Fila 3 · Hora de fin')->not->toContain('Fila 2');
+    expect($mensaje)->toContain('Fila 3 · Celular')->toContain('Fila 3 · Hora de inicio')->not->toContain('Fila 2');
 });
 
 test('una fila de un día cerrado no se importa', function () {
