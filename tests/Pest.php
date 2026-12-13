@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\CodigoInfraccion;
 use App\Enums\PeriodicidadPago;
 use App\Enums\TipoContrato;
+use App\Models\PrecioCurso;
 use App\Models\Sede;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -53,6 +55,16 @@ function something()
 }
 
 /**
+ * Fija el mismo precio del curso para todos los tipos de comparendo.
+ */
+function fijarPrecios(int $valor = 350000): void
+{
+    foreach (CodigoInfraccion::cases() as $codigo) {
+        PrecioCurso::factory()->create(['codigo_infraccion' => $codigo, 'valor_curso' => $valor]);
+    }
+}
+
+/**
  * Datos válidos para registrar un empleado junto con su contrato.
  *
  * @param  array<string, mixed>  $cambios
@@ -98,5 +110,30 @@ function datosContrato(array $cambios = []): array
         'fecha_inicio' => '2026-02-01',
         'valor_salario_base' => '2000000',
         ...$cambios,
+    ];
+}
+
+/**
+ * Datos válidos para registrar un curso; su tipo de comparendo necesita precio.
+ *
+ * @param  array<string, mixed>  $sobrescribir
+ * @return array<string, mixed>
+ */
+function datosCurso(array $sobrescribir = []): array
+{
+    return [
+        'fecha' => today()->toDateString(),
+        'tipo_documento' => 'CC',
+        'numero_documento' => '1006123456',
+        'celular' => '3101234567',
+        'numero_certificado' => 'CERT-001',
+        'numero_comparendo' => '50001000000012345678',
+        'secretaria_transito' => 'Secretaría de Tránsito de Villavicencio',
+        'hora_inicio' => '08:00',
+        'referido' => 'gestor',
+        'codigo_infraccion' => 'C',
+        'porcentaje_descuento' => 50,
+        'forma_pago' => 'efectivo',
+        ...$sobrescribir,
     ];
 }

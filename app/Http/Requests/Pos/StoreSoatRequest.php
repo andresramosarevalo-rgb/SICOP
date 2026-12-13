@@ -60,7 +60,7 @@ class StoreSoatRequest extends FormRequest
      */
     public function after(): array
     {
-        return [fn (Validator $validator) => $this->validarSumaMixta($validator, 'valor_soat', FormaPago::PARA_SOAT)];
+        return [fn (Validator $validator) => $this->validarSumaMixta($validator, $this->input('valor_soat'), FormaPago::PARA_SOAT)];
     }
 
     /**
@@ -70,7 +70,7 @@ class StoreSoatRequest extends FormRequest
      */
     public function datosParaGuardar(): array
     {
-        return $this->datosConPago('valor_soat', FormaPago::PARA_SOAT);
+        return $this->datosConPago($this->validated('valor_soat'), FormaPago::PARA_SOAT);
     }
 
     /**

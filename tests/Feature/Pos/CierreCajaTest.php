@@ -15,6 +15,7 @@ beforeEach(function () {
     $this->gerente = User::factory()->conRol(Rol::SuperAdmin)->create();
     $this->sede = Sede::factory()->create(['valor_base_caja' => 200000]);
     $this->usuarioSede = User::factory()->paraSede($this->sede)->create();
+    fijarPrecios();
 
     Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_curso' => 300000, 'forma_pago' => 'efectivo', 'valor_efectivo' => 300000, 'valor_pago_gestor' => 20000]);
     Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_curso' => 250000, 'forma_pago' => 'mixto', 'valor_efectivo' => 100000, 'valor_datafono' => 100000, 'valor_qr' => 50000, 'valor_pago_gestor' => 10000]);
@@ -43,7 +44,6 @@ function datosCursoDelDia(): array
         'secretaria_transito' => 'Secretaría de Tránsito de Villavicencio',
         'hora_inicio' => '08:00',
         'codigo_infraccion' => 'C',
-        'valor_curso' => '350000',
         'porcentaje_descuento' => 50,
         'forma_pago' => 'efectivo',
     ];

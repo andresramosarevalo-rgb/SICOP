@@ -15,6 +15,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 beforeEach(function () {
     $this->sede = Sede::factory()->create();
     $this->cajero = User::factory()->paraSede($this->sede)->create();
+    fijarPrecios(300000);
 });
 
 /**
@@ -57,7 +58,6 @@ function filaCurso(array $cambios = []): array
         'hora_inicio' => '08:00',
         'referido' => 'Gestor',
         'codigo_infraccion' => 'C',
-        'valor_curso' => 300000,
         'porcentaje_descuento' => 25,
         'forma_pago' => 'Efectivo',
         ...$cambios,

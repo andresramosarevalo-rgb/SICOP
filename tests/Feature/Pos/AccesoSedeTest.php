@@ -12,6 +12,7 @@ beforeEach(function () {
     $this->sede = Sede::factory()->create();
     $this->otraSede = Sede::factory()->create();
     $this->usuarioSede = User::factory()->paraSede($this->sede)->create();
+    fijarPrecios();
 });
 
 // Issue #71, criterios 3 y 4
