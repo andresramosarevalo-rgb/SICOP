@@ -129,8 +129,8 @@ const filaElegida = computed(() =>
                 class="rv flex flex-col gap-[18px] rounded-[22px] border bg-card px-7 py-6"
                 style="--i: 3"
             >
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div>
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="min-w-0 flex-[1_1_320px]">
                         <h2
                             class="font-heading text-lg leading-[normal] font-bold"
                         >
@@ -156,6 +156,13 @@ const filaElegida = computed(() =>
                             {{ formatearPesos(-filaElegida.valor_saldo) }}. Las
                             próximas ventas en efectivo la reponen.
                         </p>
+                        <p
+                            v-if="filaElegida.valor_saldo <= 0"
+                            class="mt-2 text-sm text-muted-foreground"
+                        >
+                            No hay efectivo por consignar. El efectivo de un día
+                            se suma aquí cuando se cierra la caja.
+                        </p>
                     </div>
                     <div
                         class="rounded-[18px] border border-brand-gold/55 bg-cream px-[22px] py-4"
@@ -180,10 +187,6 @@ const filaElegida = computed(() =>
                     :sede-id="filaElegida.sede.id"
                     :saldo="filaElegida.valor_saldo"
                 />
-                <p v-else class="text-sm text-muted-foreground">
-                    No hay efectivo por consignar. El efectivo de un día se suma
-                    aquí cuando se cierra la caja.
-                </p>
             </section>
 
             <PanelTabla
