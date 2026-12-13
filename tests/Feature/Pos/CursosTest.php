@@ -69,7 +69,7 @@ test('los datos del curso son obligatorios', function () {
 test('el descuento solo puede ser 25 % o 50 %', function () {
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['porcentaje_descuento' => 30]))
-        ->assertSessionHasErrors(['porcentaje_descuento' => 'El descuento debe ser 25 % o 50 %.']);
+        ->assertSessionHasErrors(['porcentaje_descuento' => 'El descuento del comparendo debe ser 25 % o 50 %.']);
 });
 
 // Issue #69, criterio 2

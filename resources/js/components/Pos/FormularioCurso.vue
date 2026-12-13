@@ -21,10 +21,8 @@ const props = defineProps<{
 }>();
 
 const cobro = reactive({
-    valor: Number(props.curso?.valor_curso ?? 0),
-    descuento: Number(
-        props.curso?.porcentaje_descuento ?? props.porcentajesDescuento[0] ?? 0,
-    ),
+    valor: Number(props.precios[props.curso?.codigo_infraccion ?? ''] ?? 0),
+    descuento: Number(props.curso?.valor_descuento ?? 0),
     formaPago: props.curso?.forma_pago ?? props.formasPago[0]?.valor ?? '',
 });
 
@@ -47,7 +45,7 @@ function alEscribir(evento: Event): void {
         cobro.valor = Number(
             props.precios[String(datos.get('codigo_infraccion') ?? '')] ?? 0,
         );
-        cobro.descuento = Number(datos.get('porcentaje_descuento')) || 0;
+        cobro.descuento = Number(datos.get('valor_descuento')) || 0;
         cobro.formaPago = String(datos.get('forma_pago') ?? '');
     });
 }
@@ -116,10 +114,12 @@ function alEscribir(evento: Event): void {
             <div
                 class="flex justify-between gap-3 text-[15px] leading-[normal]"
             >
-                <span class="text-muted-foreground">Descuento obtenido</span>
-                <span class="font-heading font-bold"
-                    >{{ cobro.descuento }} %</span
-                >
+                <span class="text-muted-foreground">Descuento</span>
+                <span class="font-heading font-bold">{{
+                    cobro.descuento > 0
+                        ? `− ${formatearPesos(cobro.descuento)}`
+                        : formatearPesos(0)
+                }}</span>
             </div>
             <div
                 class="flex justify-between gap-3 text-[15px] leading-[normal]"
@@ -134,7 +134,7 @@ function alEscribir(evento: Event): void {
             >
                 <span class="font-semibold">Total a cobrar</span>
                 <span class="font-heading font-extrabold">{{
-                    formatearPesos(cobro.valor)
+                    formatearPesos(Math.max(0, cobro.valor - cobro.descuento))
                 }}</span>
             </div>
         </aside>

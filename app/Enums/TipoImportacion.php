@@ -83,7 +83,8 @@ enum TipoImportacion: string
             ['campo' => 'hora_inicio', 'encabezado' => 'Hora de inicio', 'tipo' => 'hora', 'ayuda' => 'Formato 24 horas, por ejemplo 08:00. El curso termina dos horas después.'],
             ['campo' => 'referido', 'encabezado' => 'Referido', 'tipo' => 'lista', 'opciones' => Referido::opciones(), 'ayuda' => 'Opcional.'],
             ['campo' => 'codigo_infraccion', 'encabezado' => 'Código de infracción', 'tipo' => 'lista', 'opciones' => array_map(fn (array $o) => ['valor' => $o['valor'], 'etiqueta' => $o['valor']], CodigoInfraccion::opciones()), 'ayuda' => 'Letra de la A a la J. El valor del curso sale del precio de este tipo.'],
-            ['campo' => 'porcentaje_descuento', 'encabezado' => 'Descuento (%)', 'tipo' => 'entero', 'ayuda' => '25 o 50.'],
+            ['campo' => 'valor_descuento', 'encabezado' => 'Valor del descuento', 'tipo' => 'dinero', 'ayuda' => 'Opcional. Pesos que se rebajan del valor del curso.'],
+            ['campo' => 'porcentaje_descuento', 'encabezado' => 'Descuento (%)', 'tipo' => 'entero', 'ayuda' => 'Descuento del comparendo: 25 o 50. No cambia el valor del curso.'],
             ...$pago,
         ];
     }

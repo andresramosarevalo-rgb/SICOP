@@ -23,6 +23,7 @@ export type Curso = {
     referido: string | null;
     codigo_infraccion: string;
     valor_curso: string;
+    valor_descuento: string;
     porcentaje_descuento: string;
     valor_pago_gestor?: string;
     forma_pago: string;

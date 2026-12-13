@@ -25,7 +25,7 @@ class UpdateCursoRequest extends StoreCursoRequest
         $curso = $this->route('curso');
 
         return $curso instanceof Curso && $curso->codigo_infraccion->value === $this->input('codigo_infraccion')
-            ? $curso->valor_curso
+            ? $curso->precio()
             : parent::buscarPrecio();
     }
 }

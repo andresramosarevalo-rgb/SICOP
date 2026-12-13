@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
+import InputDinero from '@/components/InputDinero.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatearPesos, hoy } from '@/lib/formato';
@@ -19,6 +20,10 @@ const props = defineProps<{
 }>();
 
 const codigo = ref(props.curso?.codigo_infraccion ?? '');
+
+const descuentoInicial = Number(props.curso?.valor_descuento ?? 0);
+
+const conDescuento = ref(descuentoInicial > 0);
 
 const horaInicio = ref(props.curso?.hora_inicio?.slice(0, 5) ?? '');
 
@@ -151,8 +156,33 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
             </p>
         </div>
         <div class="flex flex-col gap-2">
+            <Label for="con_descuento" :class="claseEtiqueta">Descuento</Label>
+            <select
+                id="con_descuento"
+                v-model="conDescuento"
+                :class="claseSelect"
+            >
+                <option :value="false">Sin descuento</option>
+                <option :value="true">Con descuento</option>
+            </select>
+        </div>
+        <div v-if="conDescuento" class="flex flex-col gap-2">
+            <Label for="valor_descuento" :class="claseEtiqueta"
+                >Valor del descuento</Label
+            >
+            <InputDinero
+                class="campo-sicop"
+                id="valor_descuento"
+                name="valor_descuento"
+                placeholder="Pesos que se rebajan"
+                :default-value="descuentoInicial || null"
+                required
+            />
+            <InputError :message="errors.valor_descuento" />
+        </div>
+        <div class="flex flex-col gap-2">
             <Label for="porcentaje_descuento" :class="claseEtiqueta"
-                >Descuento obtenido</Label
+                >Descuento del comparendo</Label
             >
             <select
                 id="porcentaje_descuento"

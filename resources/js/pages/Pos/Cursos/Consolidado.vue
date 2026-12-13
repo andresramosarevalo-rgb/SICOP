@@ -87,7 +87,7 @@ defineProps<{
                         <th scope="col">Pago</th>
                         <th scope="col" class="text-right">Pago gestor</th>
                         <th scope="col" class="text-right">Valor</th>
-                        <th scope="col">Descuento</th>
+                        <th scope="col">Desc. comparendo</th>
                         <th scope="col">Acciones</th>
                     </tr>
                 </thead>
@@ -115,6 +115,14 @@ defineProps<{
                         </td>
                         <td class="text-right font-heading whitespace-nowrap">
                             {{ formatearPesos(curso.valor_curso) }}
+                            <span
+                                v-if="Number(curso.valor_descuento) > 0"
+                                class="block font-sans text-xs text-warning"
+                                >Descuento
+                                {{
+                                    formatearPesos(curso.valor_descuento)
+                                }}</span
+                            >
                         </td>
                         <td>
                             <span
