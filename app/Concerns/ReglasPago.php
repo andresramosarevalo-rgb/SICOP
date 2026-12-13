@@ -45,7 +45,7 @@ trait ReglasPago
      *
      * @param  list<FormaPago>  $formas  Formas de pago que acepta la venta.
      */
-    protected function validarSumaMixta(Validator $validator, string $campoValor, array $formas): void
+    protected function validarSumaMixta(Validator $validator, mixed $valorVenta, array $formas): void
     {
         if ($validator->errors()->isNotEmpty() || $this->input('forma_pago') !== FormaPago::Mixto->value) {
             return;
@@ -55,7 +55,7 @@ trait ReglasPago
         $suma = $centavos($this->input('valor_efectivo')) + $centavos($this->input('valor_qr'))
             + (in_array(FormaPago::Datafono, $formas, true) ? $centavos($this->input('valor_datafono')) : 0);
 
-        if ($suma !== $centavos($this->input($campoValor))) {
+        if ($suma !== $centavos($valorVenta)) {
             $validator->errors()->add('forma_pago', 'Los valores por medio deben sumar el valor total.');
         }
     }
@@ -67,7 +67,7 @@ trait ReglasPago
      * @param  list<FormaPago>  $formas  Formas de pago que acepta la venta.
      * @return array<string, mixed>
      */
-    protected function datosConPago(string $campoValor, array $formas): array
+    protected function datosConPago(mixed $valorVenta, array $formas): array
     {
         $datos = $this->validated();
         $forma = FormaPago::from($datos['forma_pago']);
@@ -78,7 +78,7 @@ trait ReglasPago
             }
 
             $campo = "valor_{$medio->value}";
-            $datos[$campo] = $forma === $medio ? $datos[$campoValor] : ($forma === FormaPago::Mixto ? ($datos[$campo] ?? 0) : 0);
+            $datos[$campo] = $forma === $medio ? $valorVenta : ($forma === FormaPago::Mixto ? ($datos[$campo] ?? 0) : 0);
         }
 
         return $datos;

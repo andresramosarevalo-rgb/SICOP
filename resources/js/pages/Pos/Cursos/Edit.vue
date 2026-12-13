@@ -14,6 +14,7 @@ const props = defineProps<{
     referidos: Opcion[];
     curso: Curso;
     porcentajesDescuento: number[];
+    precios: Record<string, string>;
 }>();
 
 defineOptions({
@@ -50,6 +51,7 @@ defineOptions({
             :formas-pago="props.formasPago"
             :referidos="props.referidos"
             :porcentajes-descuento="props.porcentajesDescuento"
+            :precios="props.precios"
             :curso="props.curso"
             etiqueta-guardar="Guardar curso"
         />

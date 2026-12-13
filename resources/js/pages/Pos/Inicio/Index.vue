@@ -8,6 +8,7 @@ import {
     HandCoins,
     Wallet,
     Landmark,
+    Tag,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import pos from '@/routes/pos';
@@ -32,6 +33,13 @@ const todasLasSecciones = [
         icono: Building2,
         detalle: 'Sedes de COVIACOL con su ciudad y dirección.',
         href: pos.sedes.index(),
+    },
+    {
+        titulo: 'Precios de los cursos',
+        soloSuperAdmin: true,
+        icono: Tag,
+        detalle: 'Valor del curso según el tipo de comparendo.',
+        href: pos.precios.index(),
     },
     {
         titulo: 'Consolidado Sedes',

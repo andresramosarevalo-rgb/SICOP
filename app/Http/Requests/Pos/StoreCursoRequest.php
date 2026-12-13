@@ -8,6 +8,7 @@ use App\Enums\FormaPago;
 use App\Enums\Referido;
 use App\Enums\TipoDocumento;
 use App\Models\Curso;
+use App\Models\PrecioCurso;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -17,6 +18,11 @@ use Illuminate\Validation\Validator;
 class StoreCursoRequest extends FormRequest
 {
     use ReglasPago;
+
+    /**
+     * Precio del curso, resuelto al validar: el valor que envíe el navegador no se usa.
+     */
+    private ?string $precio = null;
 
     /**
      * Determine if the user is authorized to make this request.
@@ -44,7 +50,6 @@ class StoreCursoRequest extends FormRequest
             'hora_inicio' => ['required', 'date_format:H:i', 'before:22:00'],
             'referido' => ['nullable', Rule::enum(Referido::class)],
             'codigo_infraccion' => ['required', Rule::enum(CodigoInfraccion::class)],
-            'valor_curso' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999999'],
             'porcentaje_descuento' => ['required', Rule::in(Curso::PORCENTAJES_DESCUENTO)],
             ...$this->reglasPago(FormaPago::cases()),
         ];
@@ -57,20 +62,43 @@ class StoreCursoRequest extends FormRequest
      */
     public function after(): array
     {
-        return [fn (Validator $validator) => $this->validarSumaMixta($validator, 'valor_curso', FormaPago::cases())];
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $this->precio = $this->buscarPrecio();
+
+            if ($this->precio === null) {
+                $validator->errors()->add('codigo_infraccion', 'Este tipo de comparendo no tiene precio. Pídalo al súper administrador.');
+
+                return;
+            }
+
+            $this->validarSumaMixta($validator, $this->precio, FormaPago::cases());
+        }];
     }
 
     /**
-     * Datos del curso listos para guardar, con la hora de fin y los valores por medio de pago resueltos.
+     * Datos del curso listos para guardar, con el valor según su tipo de comparendo, la hora de fin
+     * y los valores por medio de pago resueltos.
      *
      * @return array<string, mixed>
      */
     public function datosParaGuardar(): array
     {
-        $datos = $this->datosConPago('valor_curso', FormaPago::cases());
+        $datos = [...$this->datosConPago($this->precio, FormaPago::cases()), 'valor_curso' => $this->precio];
         $datos['hora_fin'] = CarbonImmutable::parse($datos['hora_inicio'])->addHours(Curso::DURACION_HORAS)->format('H:i');
 
         return $datos;
+    }
+
+    /**
+     * Precio vigente del tipo de comparendo; nulo si no se ha fijado.
+     */
+    protected function buscarPrecio(): ?string
+    {
+        return PrecioCurso::query()->firstWhere('codigo_infraccion', $this->input('codigo_infraccion'))?->valor_curso;
     }
 
     /**
@@ -85,7 +113,6 @@ class StoreCursoRequest extends FormRequest
             'numero_documento.alpha_num' => 'Use solo letras y números, sin puntos ni espacios.',
             'fecha.before_or_equal' => 'La fecha no puede ser futura.',
             'hora_inicio.before' => 'El curso dura dos horas y debe terminar el mismo día: use una hora anterior a las 22:00.',
-            'valor_curso.gt' => 'El valor debe ser mayor que cero.',
             'porcentaje_descuento.in' => 'El descuento debe ser 25 % o 50 %.',
         ];
     }

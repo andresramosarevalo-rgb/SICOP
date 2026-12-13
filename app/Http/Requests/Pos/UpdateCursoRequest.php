@@ -15,4 +15,17 @@ class UpdateCursoRequest extends StoreCursoRequest
 
         return $curso instanceof Curso && $this->user()->can('operar-sede', $curso->sede);
     }
+
+    /**
+     * El curso conserva el precio con que se registró, aunque haya cambiado, salvo que se corrija
+     * el tipo de comparendo.
+     */
+    protected function buscarPrecio(): ?string
+    {
+        $curso = $this->route('curso');
+
+        return $curso instanceof Curso && $curso->codigo_infraccion->value === $this->input('codigo_infraccion')
+            ? $curso->valor_curso
+            : parent::buscarPrecio();
+    }
 }

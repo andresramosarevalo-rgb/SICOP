@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
-import InputDinero from '@/components/InputDinero.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { hoy } from '@/lib/formato';
+import { formatearPesos, hoy } from '@/lib/formato';
 import CamposPago from '@/components/Pos/CamposPago.vue';
 import type { Curso, Opcion, OpcionTipoDocumento } from '@/types';
 
@@ -15,8 +14,11 @@ const props = defineProps<{
     formasPago: Opcion[];
     referidos: Opcion[];
     porcentajesDescuento: number[];
+    precios: Record<string, string>;
     curso?: Curso;
 }>();
+
+const codigo = ref(props.curso?.codigo_infraccion ?? '');
 
 const horaInicio = ref(props.curso?.hora_inicio?.slice(0, 5) ?? '');
 
@@ -106,20 +108,18 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
             >
             <select
                 id="codigo_infraccion"
+                v-model="codigo"
                 name="codigo_infraccion"
                 :class="claseSelect"
                 required
             >
-                <option value="" disabled :selected="!curso?.codigo_infraccion">
-                    Seleccione el tipo
-                </option>
+                <option value="" disabled>Seleccione el tipo</option>
                 <option
-                    v-for="codigo in codigosInfraccion"
-                    :key="codigo.valor"
-                    :value="codigo.valor"
-                    :selected="codigo.valor === curso?.codigo_infraccion"
+                    v-for="opcion in codigosInfraccion"
+                    :key="opcion.valor"
+                    :value="opcion.valor"
                 >
-                    {{ codigo.etiqueta }}
+                    {{ opcion.etiqueta }}
                 </option>
             </select>
             <InputError :message="errors.codigo_infraccion" />
@@ -128,14 +128,27 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
             <Label for="valor_curso" :class="claseEtiqueta"
                 >Valor del curso</Label
             >
-            <InputDinero
+            <Input
                 class="campo-sicop"
                 id="valor_curso"
-                name="valor_curso"
-                :default-value="curso?.valor_curso"
-                required
+                :model-value="
+                    precios[codigo] ? formatearPesos(precios[codigo]) : ''
+                "
+                placeholder="Según el tipo de comparendo"
+                aria-describedby="sin_precio"
+                readonly
             />
-            <InputError :message="errors.valor_curso" />
+            <p
+                id="sin_precio"
+                class="text-sm text-warning empty:hidden"
+                aria-live="polite"
+            >
+                {{
+                    codigo && !precios[codigo]
+                        ? 'Este tipo no tiene precio. Pídalo al súper administrador.'
+                        : ''
+                }}
+            </p>
         </div>
         <div class="flex flex-col gap-2">
             <Label for="porcentaje_descuento" :class="claseEtiqueta"

@@ -13,27 +13,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function () {
     $this->gerente = User::factory()->conRol(Rol::SuperAdmin)->create();
     $this->sede = Sede::factory()->create();
+    fijarPrecios();
 });
-
-function datosCurso(array $sobrescribir = []): array
-{
-    return [
-        'fecha' => today()->toDateString(),
-        'tipo_documento' => 'CC',
-        'numero_documento' => '1006123456',
-        'celular' => '3101234567',
-        'numero_certificado' => 'CERT-001',
-        'numero_comparendo' => '50001000000012345678',
-        'secretaria_transito' => 'Secretaría de Tránsito de Villavicencio',
-        'hora_inicio' => '08:00',
-        'referido' => 'gestor',
-        'codigo_infraccion' => 'C',
-        'valor_curso' => '350000',
-        'porcentaje_descuento' => 50,
-        'forma_pago' => 'efectivo',
-        ...$sobrescribir,
-    ];
-}
 
 // Issue #69, criterio 1
 test('la sede registra un curso y este aparece en su listado', function () {
@@ -79,7 +60,7 @@ test('el formulario ofrece los tipos de documento y los descuentos de 25 % y 50 
 test('los datos del curso son obligatorios', function () {
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cursos.store', $this->sede), [])
-        ->assertSessionHasErrors(['fecha', 'tipo_documento', 'numero_documento', 'celular', 'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'codigo_infraccion', 'valor_curso', 'porcentaje_descuento', 'forma_pago']);
+        ->assertSessionHasErrors(['fecha', 'tipo_documento', 'numero_documento', 'celular', 'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'codigo_infraccion', 'porcentaje_descuento', 'forma_pago']);
 
     expect(Curso::count())->toBe(0);
 });
@@ -92,10 +73,10 @@ test('el descuento solo puede ser 25 % o 50 %', function () {
 });
 
 // Issue #69, criterio 2
-test('el valor debe ser mayor que cero y la fecha no puede ser futura', function () {
+test('la fecha no puede ser futura', function () {
     $this->actingAs($this->gerente)
-        ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['valor_curso' => 0, 'fecha' => today()->addDay()->toDateString()]))
-        ->assertSessionHasErrors(['valor_curso', 'fecha']);
+        ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['fecha' => today()->addDay()->toDateString()]))
+        ->assertSessionHasErrors('fecha');
 });
 
 // Issue #69, criterio 3
@@ -112,14 +93,14 @@ test('una sede inactiva no puede registrar cursos', function () {
 
 // Issue #69, criterio 4
 test('se pueden editar los datos de un curso', function () {
-    $curso = Curso::factory()->for($this->sede)->create();
+    $curso = Curso::factory()->for($this->sede)->create(['codigo_infraccion' => 'A']);
 
     $this->actingAs($this->gerente)
-        ->put(route('pos.cursos.update', $curso), datosCurso(['valor_curso' => '420000', 'porcentaje_descuento' => 25]))
+        ->put(route('pos.cursos.update', $curso), datosCurso(['porcentaje_descuento' => 25]))
         ->assertRedirect(route('pos.sedes.cursos.index', $this->sede));
 
     expect($curso->fresh())
-        ->valor_curso->toBe('420000.00')
+        ->valor_curso->toBe('350000.00')
         ->porcentaje_descuento->toBe('25.00')
         ->numero_documento->toBe('1006123456');
 });
@@ -247,10 +228,10 @@ test('el pago mixto exige los valores por medio y la forma de pago debe ser vál
 
 // Issue #74, criterio 1
 test('al editar el curso cambiando a una forma simple se reasignan los valores por medio', function () {
-    $curso = Curso::factory()->for($this->sede)->create();
+    $curso = Curso::factory()->for($this->sede)->create(['codigo_infraccion' => 'C', 'valor_curso' => 420000]);
 
     $this->actingAs($this->gerente)
-        ->put(route('pos.cursos.update', $curso), datosCurso(['forma_pago' => 'qr', 'valor_curso' => '420000']))
+        ->put(route('pos.cursos.update', $curso), datosCurso(['forma_pago' => 'qr']))
         ->assertSessionHasNoErrors();
 
     expect($curso->fresh())

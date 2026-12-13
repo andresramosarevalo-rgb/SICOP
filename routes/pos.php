@@ -11,6 +11,7 @@ use App\Http\Controllers\Pos\ExportarSoatsController;
 use App\Http\Controllers\Pos\GastoCajaController;
 use App\Http\Controllers\Pos\ImportacionExcelController;
 use App\Http\Controllers\Pos\InicioController;
+use App\Http\Controllers\Pos\PrecioCursoController;
 use App\Http\Controllers\Pos\SaldoConsignacionController;
 use App\Http\Controllers\Pos\SedeController;
 use App\Http\Controllers\Pos\SoatConsolidadoController;
@@ -43,6 +44,7 @@ Route::middleware(['auth', 'verified'])
 
         Route::middleware('can:gestionar-sedes')->group(function () {
             Route::resource('sedes', SedeController::class)->except(['show', 'destroy']);
+            Route::resource('precios', PrecioCursoController::class)->only(['index', 'store']);
         });
 
         Route::middleware('can:gestionar-pos')->group(function () {

@@ -15,6 +15,7 @@ const props = defineProps<{
     formasPago: Opcion[];
     referidos: Opcion[];
     porcentajesDescuento: number[];
+    precios: Record<string, string>;
     curso?: Curso;
     etiquetaGuardar: string;
 }>();
@@ -39,11 +40,13 @@ const etiquetaFormaPago = computed(
 function alEscribir(evento: Event): void {
     const formulario = evento.currentTarget as HTMLFormElement;
 
-    // El valor en dinero vive en un campo oculto que se actualiza en el siguiente ciclo.
+    // Los campos con v-model se actualizan en el siguiente ciclo.
     nextTick(() => {
         const datos = new FormData(formulario);
 
-        cobro.valor = Number(datos.get('valor_curso')) || 0;
+        cobro.valor = Number(
+            props.precios[String(datos.get('codigo_infraccion') ?? '')] ?? 0,
+        );
         cobro.descuento = Number(datos.get('porcentaje_descuento')) || 0;
         cobro.formaPago = String(datos.get('forma_pago') ?? '');
     });
@@ -67,6 +70,7 @@ function alEscribir(evento: Event): void {
                 :formas-pago="formasPago"
                 :referidos="referidos"
                 :porcentajes-descuento="porcentajesDescuento"
+                :precios="precios"
                 :curso="curso"
             />
             <div

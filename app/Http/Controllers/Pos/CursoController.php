@@ -13,6 +13,7 @@ use App\Http\Requests\Pos\StoreCursoRequest;
 use App\Http\Requests\Pos\UpdateCursoRequest;
 use App\Models\CierreCaja;
 use App\Models\Curso;
+use App\Models\PrecioCurso;
 use App\Models\Sede;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -104,6 +105,7 @@ class CursoController extends Controller
             'curso' => $this->sinPagoGestorParaSedes($request, collect([$curso]))->first(),
             'sede' => $curso->sede,
             ...$this->opcionesFormulario(),
+            'precios' => [...PrecioCurso::vigentes(), $curso->codigo_infraccion->value => $curso->valor_curso],
         ]);
     }
 
@@ -132,7 +134,7 @@ class CursoController extends Controller
     /**
      * Opciones de los selectores del formulario de curso.
      *
-     * @return array{tiposDocumento: list<array{valor: string, etiqueta: string}>, codigosInfraccion: list<array{valor: string, etiqueta: string}>, formasPago: list<array{valor: string, etiqueta: string}>, referidos: list<array{valor: string, etiqueta: string}>, porcentajesDescuento: list<int>}
+     * @return array{tiposDocumento: list<array{valor: string, etiqueta: string}>, codigosInfraccion: list<array{valor: string, etiqueta: string}>, formasPago: list<array{valor: string, etiqueta: string}>, referidos: list<array{valor: string, etiqueta: string}>, porcentajesDescuento: list<int>, precios: array<string, string>}
      */
     private function opcionesFormulario(): array
     {
@@ -142,6 +144,7 @@ class CursoController extends Controller
             'formasPago' => FormaPago::opciones(),
             'referidos' => Referido::opciones(),
             'porcentajesDescuento' => Curso::PORCENTAJES_DESCUENTO,
+            'precios' => PrecioCurso::vigentes(),
         ];
     }
 

@@ -55,6 +55,11 @@ export type FilaTarifaGestor = {
     ajuste: { id: number; valor_pago_gestor: string } | null;
 };
 
+export type FilaPrecioCurso = {
+    codigo: string;
+    valor_curso: string | null;
+};
+
 export type ResumenCaja = {
     valor_base_caja: string;
     valor_efectivo_ventas: string;
