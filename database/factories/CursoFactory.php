@@ -37,6 +37,7 @@ class CursoFactory extends Factory
             'referido' => null,
             'codigo_infraccion' => fake()->randomElement(CodigoInfraccion::cases()),
             'valor_curso' => $valorCurso,
+            'valor_descuento' => 0,
             'porcentaje_descuento' => fake()->randomElement(Curso::PORCENTAJES_DESCUENTO),
             'forma_pago' => FormaPago::Efectivo,
             'valor_pago_gestor' => 0,

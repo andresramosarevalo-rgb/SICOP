@@ -32,8 +32,8 @@ class ExportarCursosController extends Controller
             [
                 'Fecha', 'Sede', 'Ciudad', 'Tipo de documento', 'Número de documento', 'Celular',
                 'Número de certificado', 'Número de comparendo', 'Secretaría de tránsito', 'Hora de inicio',
-                'Hora de fin', 'Tipo de comparendo', 'Valor del curso', 'Descuento (%)', 'Forma de pago',
-                'Valor en efectivo', 'Valor en datáfono', 'Valor en QR', 'Referido', 'Pago al gestor',
+                'Hora de fin', 'Tipo de comparendo', 'Valor cobrado', 'Descuento del comparendo (%)', 'Forma de pago',
+                'Valor en efectivo', 'Valor en datáfono', 'Valor en QR', 'Referido', 'Pago al gestor', 'Descuento ($)',
             ],
             $cursos->map(fn (Curso $curso) => [
                 $curso->fecha->toDateString(),
@@ -56,6 +56,7 @@ class ExportarCursosController extends Controller
                 (float) $curso->valor_qr,
                 $curso->referido?->etiqueta() ?? '',
                 (float) $curso->valor_pago_gestor,
+                (float) $curso->valor_descuento,
             ]),
         );
     }

@@ -154,7 +154,7 @@ defineOptions({
                         <th scope="col">N.º comparendo</th>
                         <th scope="col">Pago</th>
                         <th scope="col" class="text-right">Valor</th>
-                        <th scope="col">Descuento</th>
+                        <th scope="col">Desc. comparendo</th>
                         <th scope="col">Acciones</th>
                     </tr>
                 </thead>
@@ -172,6 +172,14 @@ defineOptions({
                         <td>{{ etiquetaFormaPago(registro.forma_pago) }}</td>
                         <td class="text-right font-heading whitespace-nowrap">
                             {{ formatearPesos(registro.valor_curso) }}
+                            <span
+                                v-if="Number(registro.valor_descuento) > 0"
+                                class="block font-sans text-xs text-warning"
+                                >Descuento
+                                {{
+                                    formatearPesos(registro.valor_descuento)
+                                }}</span
+                            >
                         </td>
                         <td>
                             <span

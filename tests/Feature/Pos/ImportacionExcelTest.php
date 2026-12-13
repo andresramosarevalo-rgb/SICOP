@@ -173,3 +173,27 @@ test('solo opera la sede quien tiene acceso y la sede debe estar activa', functi
 
     expect(Soat::count())->toBe(0);
 });
+
+test('el descuento es opcional en el Excel y se resta del precio', function () {
+    importar($this->cajero, $this->sede, TipoImportacion::Cursos, excelDe(TipoImportacion::Cursos, [
+        filaCurso(['valor_descuento' => 10000]),
+        filaCurso(['numero_documento' => '555']),
+    ]))->assertSessionHasNoErrors();
+
+    expect(Curso::where('numero_documento', '1122924125')->sole())->valor_curso->toBe('290000.00')->valor_descuento->toBe('10000.00')
+        ->and(Curso::where('numero_documento', '555')->sole())->valor_curso->toBe('300000.00')->valor_descuento->toBe('0.00');
+});
+
+test('la plantilla anterior, con el valor del curso escrito a mano, se rechaza', function () {
+    $libro = new Spreadsheet;
+    $encabezados = array_map(
+        fn (array $columna) => $columna['campo'] === 'valor_descuento' ? 'Valor del curso' : $columna['encabezado'],
+        TipoImportacion::Cursos->columnas(),
+    );
+    $libro->getActiveSheet()->setTitle('Datos')->fromArray([$encabezados]);
+    $ruta = tempnam(sys_get_temp_dir(), 'imp').'.xlsx';
+    (new Xlsx($libro))->save($ruta);
+
+    importar($this->cajero, $this->sede, TipoImportacion::Cursos, new UploadedFile($ruta, 'datos.xlsx', null, null, true))
+        ->assertSessionHasErrors(['importacion' => 'Faltan columnas en el archivo: Valor del descuento. Descargue la plantilla y no cambie los encabezados.']);
+});

@@ -50,7 +50,7 @@ class CursoController extends Controller
             'resumenHoy' => [
                 'cantidad' => $deHoy->count(),
                 'valor' => $deHoy->sum(fn (Curso $curso) => (float) $curso->valor_curso),
-                'con_descuento' => $deHoy->where('porcentaje_descuento', '>', 0)->count(),
+                'con_descuento' => $deHoy->where('valor_descuento', '>', 0)->count(),
             ],
         ]);
     }
@@ -105,7 +105,7 @@ class CursoController extends Controller
             'curso' => $this->sinPagoGestorParaSedes($request, collect([$curso]))->first(),
             'sede' => $curso->sede,
             ...$this->opcionesFormulario(),
-            'precios' => [...PrecioCurso::vigentes(), $curso->codigo_infraccion->value => $curso->valor_curso],
+            'precios' => [...PrecioCurso::vigentes(), $curso->codigo_infraccion->value => $curso->precio()],
         ]);
     }
 

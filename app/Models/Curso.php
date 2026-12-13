@@ -31,7 +31,8 @@ use Illuminate\Support\Carbon;
  * @property Referido|null $referido
  * @property Carbon $fecha
  * @property CodigoInfraccion $codigo_infraccion
- * @property string $valor_curso
+ * @property string $valor_curso Lo que paga el cliente, ya con el descuento.
+ * @property string $valor_descuento
  * @property string $porcentaje_descuento
  * @property string $valor_pago_gestor
  * @property FormaPago $forma_pago
@@ -44,7 +45,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'sede_id', 'fecha', 'tipo_documento', 'numero_documento', 'celular',
     'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'hora_fin',
-    'referido', 'codigo_infraccion', 'valor_curso', 'porcentaje_descuento', 'valor_pago_gestor', 'forma_pago',
+    'referido', 'codigo_infraccion', 'valor_curso', 'valor_descuento', 'porcentaje_descuento', 'valor_pago_gestor', 'forma_pago',
     'valor_efectivo', 'valor_datafono', 'valor_qr',
 ])]
 class Curso extends Model
@@ -82,6 +83,14 @@ class Curso extends Model
     }
 
     /**
+     * Precio con que se registró el curso, antes del descuento.
+     */
+    public function precio(): string
+    {
+        return number_format((float) $this->valor_curso + (float) $this->valor_descuento, 2, '.', '');
+    }
+
+    /**
      * Cómo se presenta el registro en el historial de auditoría.
      *
      * @return array{modulo: string, etiqueta: string, descripcion: string, sede_id?: int|null}
@@ -107,6 +116,7 @@ class Curso extends Model
             'fecha' => 'date:Y-m-d',
             'tipo_documento' => TipoDocumento::class,
             'valor_curso' => 'decimal:2',
+            'valor_descuento' => 'decimal:2',
             'porcentaje_descuento' => 'decimal:2',
             'referido' => Referido::class,
             'codigo_infraccion' => CodigoInfraccion::class,
