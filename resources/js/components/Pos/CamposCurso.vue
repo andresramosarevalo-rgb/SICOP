@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import InputDinero from '@/components/InputDinero.vue';
 import { Input } from '@/components/ui/input';
@@ -7,7 +8,7 @@ import { hoy } from '@/lib/formato';
 import CamposPago from '@/components/Pos/CamposPago.vue';
 import type { Curso, Opcion, OpcionTipoDocumento } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     errors: Record<string, string | undefined>;
     tiposDocumento: OpcionTipoDocumento[];
     codigosInfraccion: Opcion[];
@@ -16,6 +17,19 @@ defineProps<{
     porcentajesDescuento: number[];
     curso?: Curso;
 }>();
+
+const horaInicio = ref(props.curso?.hora_inicio?.slice(0, 5) ?? '');
+
+/**
+ * El servidor calcula la hora de fin; aquí solo se muestra.
+ */
+const horaFin = computed(() => {
+    const [hora, minutos] = horaInicio.value.split(':');
+
+    return minutos && Number(hora) < 22
+        ? `${String(Number(hora) + 2).padStart(2, '0')}:${minutos}`
+        : '';
+});
 
 const claseSelect = 'campo-sicop';
 
@@ -209,22 +223,23 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 id="hora_inicio"
                 name="hora_inicio"
                 type="time"
-                :default-value="curso?.hora_inicio?.slice(0, 5)"
+                v-model="horaInicio"
+                max="21:59"
+                aria-describedby="hora_fin"
                 required
             />
-            <InputError :message="errors.hora_inicio" />
-        </div>
-        <div class="flex flex-col gap-2">
-            <Label for="hora_fin" :class="claseEtiqueta">Hora de fin</Label>
-            <Input
-                class="campo-sicop"
+            <p
                 id="hora_fin"
-                name="hora_fin"
-                type="time"
-                :default-value="curso?.hora_fin?.slice(0, 5)"
-                required
-            />
-            <InputError :message="errors.hora_fin" />
+                class="text-sm text-muted-foreground"
+                aria-live="polite"
+            >
+                {{
+                    horaFin
+                        ? `Termina a las ${horaFin}`
+                        : 'Termina dos horas después'
+                }}
+            </p>
+            <InputError :message="errors.hora_inicio" />
         </div>
         <div class="flex flex-col gap-2">
             <Label for="referido" :class="claseEtiqueta">Referido</Label>

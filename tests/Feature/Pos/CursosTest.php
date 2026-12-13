@@ -26,7 +26,6 @@ function datosCurso(array $sobrescribir = []): array
         'numero_comparendo' => '50001000000012345678',
         'secretaria_transito' => 'Secretaría de Tránsito de Villavicencio',
         'hora_inicio' => '08:00',
-        'hora_fin' => '10:00',
         'referido' => 'gestor',
         'codigo_infraccion' => 'C',
         'valor_curso' => '350000',
@@ -80,7 +79,7 @@ test('el formulario ofrece los tipos de documento y los descuentos de 25 % y 50 
 test('los datos del curso son obligatorios', function () {
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cursos.store', $this->sede), [])
-        ->assertSessionHasErrors(['fecha', 'tipo_documento', 'numero_documento', 'celular', 'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'hora_fin', 'codigo_infraccion', 'valor_curso', 'porcentaje_descuento', 'forma_pago']);
+        ->assertSessionHasErrors(['fecha', 'tipo_documento', 'numero_documento', 'celular', 'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'codigo_infraccion', 'valor_curso', 'porcentaje_descuento', 'forma_pago']);
 
     expect(Curso::count())->toBe(0);
 });
@@ -172,10 +171,25 @@ test('el referido es opcional pero debe ser R5 o Gestor', function () {
 });
 
 // Issue #73, criterios 2 y 4
-test('la hora de fin debe ser posterior a la de inicio', function () {
+test('la hora de fin es dos horas después de la de inicio, también al editar', function () {
     $this->actingAs($this->gerente)
-        ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['hora_inicio' => '10:00', 'hora_fin' => '08:00']))
-        ->assertSessionHasErrors(['hora_fin' => 'La hora de fin debe ser posterior a la de inicio.']);
+        ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['hora_inicio' => '21:59', 'hora_fin' => '12:00']))
+        ->assertSessionHasNoErrors();
+
+    $curso = Curso::sole();
+    expect($curso->hora_fin)->toBe('23:59:00');
+
+    $this->actingAs($this->gerente)
+        ->put(route('pos.cursos.update', $curso), datosCurso(['hora_inicio' => '14:30']))
+        ->assertSessionHasNoErrors();
+
+    expect($curso->fresh()->hora_fin)->toBe('16:30:00');
+});
+
+test('un curso que terminaría al día siguiente se rechaza', function () {
+    $this->actingAs($this->gerente)
+        ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['hora_inicio' => '22:00']))
+        ->assertSessionHasErrors('hora_inicio');
 });
 
 // Issue #74, criterio 1
