@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatearPesos, hoy } from '@/lib/formato';
 import CamposPago from '@/components/Pos/CamposPago.vue';
-import type { Curso, Opcion, OpcionTipoDocumento } from '@/types';
+import type { Curso, Opcion, OpcionTipoDocumento, PreciosCurso } from '@/types';
 
 const props = defineProps<{
     errors: Record<string, string | undefined>;
@@ -15,7 +15,7 @@ const props = defineProps<{
     formasPago: Opcion[];
     referidos: Opcion[];
     porcentajesDescuento: number[];
-    precios: Record<string, string>;
+    precios: PreciosCurso;
     curso?: Curso;
 }>();
 
@@ -24,6 +24,20 @@ const codigo = ref(props.curso?.codigo_infraccion ?? '');
 const descuentoInicial = Number(props.curso?.valor_descuento ?? 0);
 
 const conDescuento = ref(descuentoInicial > 0);
+
+const fupaInicial = Number(props.curso?.valor_fupa ?? 0);
+
+const conFupa = ref(fupaInicial > 0);
+
+const porcentaje = ref(
+    props.curso
+        ? Number(props.curso.porcentaje_descuento)
+        : props.porcentajesDescuento[0],
+);
+
+const valorCurso = computed(
+    () => props.precios[codigo.value]?.[porcentaje.value],
+);
 
 const horaInicio = ref(props.curso?.hora_inicio?.slice(0, 5) ?? '');
 
@@ -130,16 +144,35 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
             <InputError :message="errors.codigo_infraccion" />
         </div>
         <div class="flex flex-col gap-2">
+            <Label for="porcentaje_descuento" :class="claseEtiqueta"
+                >Descuento del comparendo</Label
+            >
+            <select
+                id="porcentaje_descuento"
+                v-model="porcentaje"
+                name="porcentaje_descuento"
+                :class="claseSelect"
+                required
+            >
+                <option
+                    v-for="opcion in porcentajesDescuento"
+                    :key="opcion"
+                    :value="opcion"
+                >
+                    {{ opcion }} %
+                </option>
+            </select>
+            <InputError :message="errors.porcentaje_descuento" />
+        </div>
+        <div class="flex flex-col gap-2">
             <Label for="valor_curso" :class="claseEtiqueta"
                 >Valor del curso</Label
             >
             <Input
                 class="campo-sicop"
                 id="valor_curso"
-                :model-value="
-                    precios[codigo] ? formatearPesos(precios[codigo]) : ''
-                "
-                placeholder="Según el tipo de comparendo"
+                :model-value="valorCurso ? formatearPesos(valorCurso) : ''"
+                placeholder="Según el comparendo y su descuento"
                 aria-describedby="sin_precio"
                 readonly
             />
@@ -149,8 +182,8 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 aria-live="polite"
             >
                 {{
-                    codigo && !precios[codigo]
-                        ? 'Este tipo no tiene precio. Pídalo al súper administrador.'
+                    codigo && !valorCurso
+                        ? 'Este tipo no tiene valor. Pídalo al súper administrador.'
                         : ''
                 }}
             </p>
@@ -181,30 +214,25 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
             <InputError :message="errors.valor_descuento" />
         </div>
         <div class="flex flex-col gap-2">
-            <Label for="porcentaje_descuento" :class="claseEtiqueta"
-                >Descuento del comparendo</Label
-            >
-            <select
-                id="porcentaje_descuento"
-                name="porcentaje_descuento"
-                :class="claseSelect"
-                required
-            >
-                <option
-                    v-for="porcentaje in porcentajesDescuento"
-                    :key="porcentaje"
-                    :value="porcentaje"
-                    :selected="
-                        porcentaje ===
-                        (curso
-                            ? Number(curso.porcentaje_descuento)
-                            : porcentajesDescuento[0])
-                    "
-                >
-                    {{ porcentaje }} %
-                </option>
+            <Label for="con_fupa" :class="claseEtiqueta">FUPA</Label>
+            <select id="con_fupa" v-model="conFupa" :class="claseSelect">
+                <option :value="false">Sin FUPA</option>
+                <option :value="true">Con FUPA</option>
             </select>
-            <InputError :message="errors.porcentaje_descuento" />
+        </div>
+        <div v-if="conFupa" class="flex flex-col gap-2">
+            <Label for="valor_fupa" :class="claseEtiqueta"
+                >Valor de la FUPA</Label
+            >
+            <InputDinero
+                class="campo-sicop"
+                id="valor_fupa"
+                name="valor_fupa"
+                placeholder="Pesos que se suman"
+                :default-value="fupaInicial || null"
+                required
+            />
+            <InputError :message="errors.valor_fupa" />
         </div>
         <div class="flex flex-col gap-2">
             <Label for="celular" :class="claseEtiqueta">Celular</Label>

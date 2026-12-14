@@ -180,6 +180,12 @@ defineOptions({
                                     formatearPesos(registro.valor_descuento)
                                 }}</span
                             >
+                            <span
+                                v-if="Number(registro.valor_fupa) > 0"
+                                class="block font-sans text-xs text-muted-foreground"
+                                >Incluye FUPA
+                                {{ formatearPesos(registro.valor_fupa) }}</span
+                            >
                         </td>
                         <td>
                             <span

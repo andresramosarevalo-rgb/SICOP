@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 class GuardarPrecioCursoRequest extends FormRequest
 {
     /**
-     * Los precios son de todas las sedes: solo los cambia el súper administrador.
+     * Los valores son de todas las sedes: solo los cambia el súper administrador.
      */
     public function authorize(): bool
     {
@@ -26,7 +26,7 @@ class GuardarPrecioCursoRequest extends FormRequest
     {
         return [
             'codigo_infraccion' => ['required', Rule::enum(CodigoInfraccion::class)],
-            'valor_curso' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999999'],
+            'valor_comparendo' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999999'],
         ];
     }
 
@@ -39,7 +39,7 @@ class GuardarPrecioCursoRequest extends FormRequest
     {
         return [
             'required' => 'Este campo es obligatorio.',
-            'valor_curso.gt' => 'El valor debe ser mayor que cero.',
+            'valor_comparendo.gt' => 'El valor debe ser mayor que cero.',
         ];
     }
 }
