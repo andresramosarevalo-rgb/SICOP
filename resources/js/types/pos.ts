@@ -24,6 +24,7 @@ export type Curso = {
     codigo_infraccion: string;
     valor_curso: string;
     valor_descuento: string;
+    valor_fupa: string;
     porcentaje_descuento: string;
     valor_pago_gestor?: string;
     forma_pago: string;
@@ -58,8 +59,12 @@ export type FilaTarifaGestor = {
 
 export type FilaPrecioCurso = {
     codigo: string;
-    valor_curso: string | null;
+    valor_comparendo: string | null;
+    valores_curso: Record<string, string> | null;
 };
+
+/** Valor del curso por tipo de comparendo y porcentaje de descuento. */
+export type PreciosCurso = Record<string, Record<string, string>>;
 
 export type ResumenCaja = {
     valor_base_caja: string;

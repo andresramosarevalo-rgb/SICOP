@@ -20,7 +20,7 @@ class PrecioCursoFactory extends Factory
     {
         return [
             'codigo_infraccion' => CodigoInfraccion::C,
-            'valor_curso' => 350000,
+            'valor_comparendo' => 633200,
         ];
     }
 }

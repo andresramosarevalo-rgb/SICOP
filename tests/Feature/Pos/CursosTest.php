@@ -100,7 +100,7 @@ test('se pueden editar los datos de un curso', function () {
         ->assertRedirect(route('pos.sedes.cursos.index', $this->sede));
 
     expect($curso->fresh())
-        ->valor_curso->toBe('350000.00')
+        ->valor_curso->toBe('525000.00')
         ->porcentaje_descuento->toBe('25.00')
         ->numero_documento->toBe('1006123456');
 });

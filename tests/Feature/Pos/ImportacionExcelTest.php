@@ -58,7 +58,7 @@ function filaCurso(array $cambios = []): array
         'hora_inicio' => '08:00',
         'referido' => 'Gestor',
         'codigo_infraccion' => 'C',
-        'porcentaje_descuento' => 25,
+        'porcentaje_descuento' => 50,
         'forma_pago' => 'Efectivo',
         ...$cambios,
     ];
@@ -182,6 +182,16 @@ test('el descuento es opcional en el Excel y se resta del precio', function () {
 
     expect(Curso::where('numero_documento', '1122924125')->sole())->valor_curso->toBe('290000.00')->valor_descuento->toBe('10000.00')
         ->and(Curso::where('numero_documento', '555')->sole())->valor_curso->toBe('300000.00')->valor_descuento->toBe('0.00');
+});
+
+test('la FUPA es opcional en el Excel y se suma al valor del curso', function () {
+    importar($this->cajero, $this->sede, TipoImportacion::Cursos, excelDe(TipoImportacion::Cursos, [
+        filaCurso(['valor_fupa' => 20000]),
+        filaCurso(['numero_documento' => '555', 'porcentaje_descuento' => 25]),
+    ]))->assertSessionHasNoErrors();
+
+    expect(Curso::where('numero_documento', '1122924125')->sole())->valor_curso->toBe('320000.00')->valor_fupa->toBe('20000.00')
+        ->and(Curso::where('numero_documento', '555')->sole())->valor_curso->toBe('450000.00')->valor_fupa->toBe('0.00');
 });
 
 test('la plantilla anterior, con el valor del curso escrito a mano, se rechaza', function () {

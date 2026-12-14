@@ -55,12 +55,12 @@ function something()
 }
 
 /**
- * Fija el mismo precio del curso para todos los tipos de comparendo.
+ * Fija en todos los tipos el comparendo cuyo curso, con el 50 % de descuento, vale lo indicado.
  */
 function fijarPrecios(int $valor = 350000): void
 {
     foreach (CodigoInfraccion::cases() as $codigo) {
-        PrecioCurso::factory()->create(['codigo_infraccion' => $codigo, 'valor_curso' => $valor]);
+        PrecioCurso::factory()->create(['codigo_infraccion' => $codigo, 'valor_comparendo' => $valor * 8]);
     }
 }
 
@@ -114,7 +114,7 @@ function datosContrato(array $cambios = []): array
 }
 
 /**
- * Datos válidos para registrar un curso; su tipo de comparendo necesita precio.
+ * Datos válidos para registrar un curso; su tipo de comparendo necesita valor.
  *
  * @param  array<string, mixed>  $sobrescribir
  * @return array<string, mixed>
