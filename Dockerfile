@@ -17,6 +17,8 @@ FROM base
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     # Los soportes admiten 5 MB (StoreGastoCajaRequest); PHP trae 2 MB por defecto.
     && printf 'upload_max_filesize=6M\npost_max_size=8M\n' > "$PHP_INI_DIR/conf.d/sicop.ini"
+# Render no permite ejecutar binarios con capacidades; solo harían falta en puertos menores a 1024.
+RUN setcap -r /usr/local/bin/frankenphp
 COPY --from=build /app /app
 # La configuración se cachea al arrancar porque las variables las pone el hosting.
 CMD ["sh", "-c", "php artisan migrate --force && php artisan optimize && SERVER_NAME=\":${PORT:-8080}\" exec frankenphp run --config /etc/frankenphp/Caddyfile"]
