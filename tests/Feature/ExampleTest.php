@@ -19,3 +19,11 @@ test('la pagina inicial conserva el acceso de usuarios autenticados', function (
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Dashboard'));
 });
+
+test('detras del proxy del hosting los enlaces salen en https', function () {
+    $this->get('/', [
+        'X-Forwarded-Proto' => 'https',
+        'X-Forwarded-Host' => 'otro-sitio.test',
+        'X-Forwarded-Prefix' => '/otro',
+    ])->assertRedirect('https://localhost/login');
+});
