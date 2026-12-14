@@ -5,7 +5,13 @@ import CamposCurso from '@/components/Pos/CamposCurso.vue';
 import { Button } from '@/components/ui/button';
 import { formatearPesos } from '@/lib/formato';
 import pos from '@/routes/pos';
-import type { Curso, Opcion, OpcionTipoDocumento, Sede } from '@/types';
+import type {
+    Curso,
+    Opcion,
+    OpcionTipoDocumento,
+    PreciosCurso,
+    Sede,
+} from '@/types';
 
 const props = defineProps<{
     accion: { action: string; method: 'post' };
@@ -15,14 +21,20 @@ const props = defineProps<{
     formasPago: Opcion[];
     referidos: Opcion[];
     porcentajesDescuento: number[];
-    precios: Record<string, string>;
+    precios: PreciosCurso;
     curso?: Curso;
     etiquetaGuardar: string;
 }>();
 
 const cobro = reactive({
-    valor: Number(props.precios[props.curso?.codigo_infraccion ?? ''] ?? 0),
+    valor: props.curso
+        ? valorCurso(
+              props.curso.codigo_infraccion,
+              Number(props.curso.porcentaje_descuento),
+          )
+        : 0,
     descuento: Number(props.curso?.valor_descuento ?? 0),
+    fupa: Number(props.curso?.valor_fupa ?? 0),
     formaPago: props.curso?.forma_pago ?? props.formasPago[0]?.valor ?? '',
 });
 
@@ -31,6 +43,10 @@ const etiquetaFormaPago = computed(
         props.formasPago.find((opcion) => opcion.valor === cobro.formaPago)
             ?.etiqueta ?? '—',
 );
+
+function valorCurso(codigo: string, porcentaje: number): number {
+    return Number(props.precios[codigo]?.[porcentaje] ?? 0);
+}
 
 /**
  * Mantiene el resumen del cobro al día con lo que se escribe en el formulario.
@@ -42,10 +58,12 @@ function alEscribir(evento: Event): void {
     nextTick(() => {
         const datos = new FormData(formulario);
 
-        cobro.valor = Number(
-            props.precios[String(datos.get('codigo_infraccion') ?? '')] ?? 0,
+        cobro.valor = valorCurso(
+            String(datos.get('codigo_infraccion') ?? ''),
+            Number(datos.get('porcentaje_descuento')),
         );
         cobro.descuento = Number(datos.get('valor_descuento')) || 0;
+        cobro.fupa = Number(datos.get('valor_fupa')) || 0;
         cobro.formaPago = String(datos.get('forma_pago') ?? '');
     });
 }
@@ -124,6 +142,14 @@ function alEscribir(evento: Event): void {
             <div
                 class="flex justify-between gap-3 text-[15px] leading-[normal]"
             >
+                <span class="text-muted-foreground">FUPA</span>
+                <span class="font-heading font-bold">{{
+                    formatearPesos(cobro.fupa)
+                }}</span>
+            </div>
+            <div
+                class="flex justify-between gap-3 text-[15px] leading-[normal]"
+            >
                 <span class="text-muted-foreground">Forma de pago</span>
                 <span class="font-heading font-bold">{{
                     etiquetaFormaPago
@@ -134,7 +160,9 @@ function alEscribir(evento: Event): void {
             >
                 <span class="font-semibold">Total a cobrar</span>
                 <span class="font-heading font-extrabold">{{
-                    formatearPesos(Math.max(0, cobro.valor - cobro.descuento))
+                    formatearPesos(
+                        Math.max(0, cobro.valor - cobro.descuento) + cobro.fupa,
+                    )
                 }}</span>
             </div>
         </aside>

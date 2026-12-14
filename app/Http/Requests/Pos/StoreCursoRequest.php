@@ -20,7 +20,7 @@ class StoreCursoRequest extends FormRequest
     use ReglasPago;
 
     /**
-     * Lo que paga el cliente, resuelto al validar: el precio del tipo de comparendo menos el descuento.
+     * Lo que paga el cliente, resuelto al validar: el valor del curso menos el descuento más la FUPA.
      */
     private string $valorCobrado;
 
@@ -51,6 +51,7 @@ class StoreCursoRequest extends FormRequest
             'referido' => ['nullable', Rule::enum(Referido::class)],
             'codigo_infraccion' => ['required', Rule::enum(CodigoInfraccion::class)],
             'valor_descuento' => ['nullable', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999999'],
+            'valor_fupa' => ['nullable', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999999'],
             'porcentaje_descuento' => ['required', Rule::in(Curso::PORCENTAJES_DESCUENTO)],
             ...$this->reglasPago(FormaPago::cases()),
         ];
@@ -71,7 +72,7 @@ class StoreCursoRequest extends FormRequest
             $precio = $this->buscarPrecio();
 
             if ($precio === null) {
-                $validator->errors()->add('codigo_infraccion', 'Este tipo de comparendo no tiene precio. Pídalo al súper administrador.');
+                $validator->errors()->add('codigo_infraccion', 'Este tipo de comparendo no tiene valor. Pídalo al súper administrador.');
 
                 return;
             }
@@ -84,7 +85,7 @@ class StoreCursoRequest extends FormRequest
                 return;
             }
 
-            $this->valorCobrado = number_format($valor, 2, '.', '');
+            $this->valorCobrado = number_format($valor + (float) $this->input('valor_fupa'), 2, '.', '');
             $this->validarSumaMixta($validator, $this->valorCobrado, FormaPago::cases());
         }];
     }
@@ -100,17 +101,19 @@ class StoreCursoRequest extends FormRequest
         $datos = $this->datosConPago($this->valorCobrado, FormaPago::cases());
         $datos['valor_curso'] = $this->valorCobrado;
         $datos['valor_descuento'] ??= 0;
+        $datos['valor_fupa'] ??= 0;
         $datos['hora_fin'] = CarbonImmutable::parse($datos['hora_inicio'])->addHours(Curso::DURACION_HORAS)->format('H:i');
 
         return $datos;
     }
 
     /**
-     * Precio vigente del tipo de comparendo; nulo si no se ha fijado.
+     * Valor vigente del curso para el tipo y el descuento del comparendo; nulo si no se ha fijado.
      */
     protected function buscarPrecio(): ?string
     {
-        return PrecioCurso::query()->firstWhere('codigo_infraccion', $this->input('codigo_infraccion'))?->valor_curso;
+        return PrecioCurso::query()->firstWhere('codigo_infraccion', $this->input('codigo_infraccion'))
+            ?->valorCurso((int) $this->input('porcentaje_descuento'));
     }
 
     /**
@@ -126,6 +129,7 @@ class StoreCursoRequest extends FormRequest
             'fecha.before_or_equal' => 'La fecha no puede ser futura.',
             'hora_inicio.before' => 'El curso dura dos horas y debe terminar el mismo día: use una hora anterior a las 22:00.',
             'valor_descuento.gt' => 'El descuento debe ser mayor que cero.',
+            'valor_fupa.gt' => 'La FUPA debe ser mayor que cero.',
             'porcentaje_descuento.in' => 'El descuento del comparendo debe ser 25 % o 50 %.',
         ];
     }

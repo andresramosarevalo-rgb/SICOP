@@ -123,6 +123,12 @@ defineProps<{
                                     formatearPesos(curso.valor_descuento)
                                 }}</span
                             >
+                            <span
+                                v-if="Number(curso.valor_fupa) > 0"
+                                class="block font-sans text-xs text-muted-foreground"
+                                >Incluye FUPA
+                                {{ formatearPesos(curso.valor_fupa) }}</span
+                            >
                         </td>
                         <td>
                             <span

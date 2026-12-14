@@ -4,7 +4,7 @@ import CursoController from '@/actions/App/Http/Controllers/Pos/CursoController'
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
 import FormularioCurso from '@/components/Pos/FormularioCurso.vue';
 import pos from '@/routes/pos';
-import type { Opcion, OpcionTipoDocumento, Sede } from '@/types';
+import type { Opcion, OpcionTipoDocumento, PreciosCurso, Sede } from '@/types';
 
 const props = defineProps<{
     sede: Sede;
@@ -14,7 +14,7 @@ const props = defineProps<{
     referidos: Opcion[];
 
     porcentajesDescuento: number[];
-    precios: Record<string, string>;
+    precios: PreciosCurso;
 }>();
 
 defineOptions({

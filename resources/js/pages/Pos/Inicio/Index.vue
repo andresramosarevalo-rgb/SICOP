@@ -35,10 +35,10 @@ const todasLasSecciones = [
         href: pos.sedes.index(),
     },
     {
-        titulo: 'Precios de los cursos',
+        titulo: 'Valores de los comparendos',
         soloSuperAdmin: true,
         icono: Tag,
-        detalle: 'Valor del curso según el tipo de comparendo.',
+        detalle: 'Valor de cada tipo de comparendo, del que sale el del curso.',
         href: pos.precios.index(),
     },
     {

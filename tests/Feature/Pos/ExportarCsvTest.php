@@ -25,7 +25,7 @@ test('el CSV de cursos trae los cursos de todas las sedes del día elegido', fun
     $otraSede = Sede::factory()->create(['nombre' => 'Sede Bogotá']);
     Curso::factory()->for($this->sede)->create([
         'fecha' => '2026-10-15', 'numero_documento' => '1006123456',
-        'codigo_infraccion' => 'C', 'valor_curso' => 350000, 'valor_descuento' => 10000, 'porcentaje_descuento' => 50,
+        'codigo_infraccion' => 'C', 'valor_curso' => 350000, 'valor_descuento' => 10000, 'valor_fupa' => 5000, 'porcentaje_descuento' => 50,
         'forma_pago' => 'mixto', 'valor_efectivo' => 100000, 'valor_datafono' => 150000, 'valor_qr' => 100000,
         'referido' => 'gestor', 'valor_pago_gestor' => 20000, 'hora_inicio' => '08:00', 'hora_fin' => '10:00',
     ]);
@@ -58,6 +58,8 @@ test('el CSV de cursos trae los cursos de todas las sedes del día elegido', fun
         ->and($filas[1][19])->toBe('20000')
         ->and($filas[0][20])->toBe('Descuento ($)')
         ->and($filas[1][20])->toBe('10000')
+        ->and($filas[0][21])->toBe('FUPA ($)')
+        ->and($filas[1][21])->toBe('5000')
         ->and($filas[2][1])->toBe('Sede Bogotá');
 });
 

@@ -101,11 +101,14 @@ class CursoController extends Controller
         Gate::authorize('operar-sede', $curso->sede);
         abort_if(CierreCaja::diaCerrado($curso->sede_id, $curso->fecha), 403, 'El día está cerrado.');
 
+        $precios = PrecioCurso::vigentes();
+        $precios[$curso->codigo_infraccion->value][(int) $curso->porcentaje_descuento] = $curso->precio();
+
         return Inertia::render('Pos/Cursos/Edit', [
             'curso' => $this->sinPagoGestorParaSedes($request, collect([$curso]))->first(),
             'sede' => $curso->sede,
             ...$this->opcionesFormulario(),
-            'precios' => [...PrecioCurso::vigentes(), $curso->codigo_infraccion->value => $curso->precio()],
+            'precios' => $precios,
         ]);
     }
 
@@ -134,7 +137,7 @@ class CursoController extends Controller
     /**
      * Opciones de los selectores del formulario de curso.
      *
-     * @return array{tiposDocumento: list<array{valor: string, etiqueta: string}>, codigosInfraccion: list<array{valor: string, etiqueta: string}>, formasPago: list<array{valor: string, etiqueta: string}>, referidos: list<array{valor: string, etiqueta: string}>, porcentajesDescuento: list<int>, precios: array<string, string>}
+     * @return array{tiposDocumento: list<array{valor: string, etiqueta: string}>, codigosInfraccion: list<array{valor: string, etiqueta: string}>, formasPago: list<array{valor: string, etiqueta: string}>, referidos: list<array{valor: string, etiqueta: string}>, porcentajesDescuento: list<int>, precios: array<string, array<int, string>>}
      */
     private function opcionesFormulario(): array
     {

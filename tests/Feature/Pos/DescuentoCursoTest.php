@@ -10,7 +10,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function () {
     $this->sede = Sede::factory()->create(['valor_base_caja' => 0]);
     $this->cajero = User::factory()->paraSede($this->sede)->create();
-    PrecioCurso::factory()->create(['codigo_infraccion' => 'C', 'valor_curso' => 81600]);
+    PrecioCurso::factory()->create(['codigo_infraccion' => 'C', 'valor_comparendo' => 652800]);
     $this->actingAs($this->cajero);
 });
 
@@ -57,12 +57,12 @@ test('el pago mixto debe sumar el valor con descuento', function () {
 
 test('al editar se puede quitar el descuento y se vuelve al precio original aunque haya cambiado', function () {
     $curso = Curso::factory()->for($this->sede)->create([
-        'codigo_infraccion' => 'C', 'fecha' => today(), 'valor_curso' => 71600, 'valor_descuento' => 10000,
+        'codigo_infraccion' => 'C', 'fecha' => today(), 'valor_curso' => 71600, 'valor_descuento' => 10000, 'porcentaje_descuento' => 50,
     ]);
-    PrecioCurso::query()->update(['valor_curso' => 90000]);
+    PrecioCurso::query()->update(['valor_comparendo' => 720000]);
 
     $this->get(route('pos.cursos.edit', $curso))
-        ->assertInertia(fn (Assert $page) => $page->where('precios.C', '81600.00'));
+        ->assertInertia(fn (Assert $page) => $page->where('precios.C.50', '81600.00'));
 
     $this->put(route('pos.cursos.update', $curso), datosCurso(['valor_descuento' => '10000']))->assertSessionHasNoErrors();
     expect($curso->fresh())->valor_curso->toBe('71600.00')->valor_descuento->toBe('10000.00');
