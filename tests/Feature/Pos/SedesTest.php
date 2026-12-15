@@ -25,10 +25,17 @@ function datosSede(array $sobrescribir = []): array
         'nombre' => 'Sede Villavicencio',
         'ciudad' => 'Villavicencio',
         'direccion' => 'Calle 15 # 30-20',
-        'valor_base_caja' => '200000',
         ...$sobrescribir,
     ];
 }
+
+test('la base de caja no se fija en el formulario de la sede sino en Valores', function () {
+    $this->actingAs($this->gerente)
+        ->post(route('pos.sedes.store'), datosSede(['valor_base_caja' => '200000']))
+        ->assertSessionHasNoErrors();
+
+    expect(Sede::sole()->valor_base_caja)->toBe('0.00');
+});
 
 // Issue #68, criterio 1
 test('al guardar una sede nueva queda activa y aparece en el listado', function () {

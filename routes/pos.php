@@ -17,6 +17,8 @@ use App\Http\Controllers\Pos\SedeController;
 use App\Http\Controllers\Pos\SoatConsolidadoController;
 use App\Http\Controllers\Pos\SoatController;
 use App\Http\Controllers\Pos\TarifaGestorController;
+use App\Http\Controllers\Pos\ValorController;
+use App\Http\Controllers\Pos\ValorSedeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])
@@ -44,11 +46,13 @@ Route::middleware(['auth', 'verified'])
 
         Route::middleware('can:gestionar-sedes')->group(function () {
             Route::resource('sedes', SedeController::class)->except(['show', 'destroy']);
-            Route::resource('precios', PrecioCursoController::class)->only(['index', 'store']);
+            Route::resource('precios', PrecioCursoController::class)->only(['store']);
+            Route::post('valores/sedes', [ValorSedeController::class, 'store'])->name('valores.sedes.store');
         });
 
         Route::middleware('can:gestionar-pos')->group(function () {
-            Route::resource('tarifas', TarifaGestorController::class)->only(['index', 'store', 'destroy']);
+            Route::get('valores', [ValorController::class, 'index'])->name('valores.index');
+            Route::resource('tarifas', TarifaGestorController::class)->only(['store', 'destroy']);
             Route::get('cursos', CursoConsolidadoController::class)->name('cursos.index');
             Route::get('cursos/exportar', ExportarCursosController::class)->name('cursos.exportar');
             Route::get('soats/exportar', ExportarSoatsController::class)->name('soats.exportar');

@@ -22,6 +22,7 @@ const props = defineProps<{
     referidos: Opcion[];
     porcentajesDescuento: number[];
     precios: PreciosCurso;
+    valorFupa: string;
     curso?: Curso;
     etiquetaGuardar: string;
 }>();
@@ -34,7 +35,6 @@ const cobro = reactive({
           )
         : 0,
     descuento: Number(props.curso?.valor_descuento ?? 0),
-    fupa: Number(props.curso?.valor_fupa ?? 0),
     formaPago: props.curso?.forma_pago ?? props.formasPago[0]?.valor ?? '',
 });
 
@@ -63,7 +63,6 @@ function alEscribir(evento: Event): void {
             Number(datos.get('porcentaje_descuento')),
         );
         cobro.descuento = Number(datos.get('valor_descuento')) || 0;
-        cobro.fupa = Number(datos.get('valor_fupa')) || 0;
         cobro.formaPago = String(datos.get('forma_pago') ?? '');
     });
 }
@@ -140,11 +139,12 @@ function alEscribir(evento: Event): void {
                 }}</span>
             </div>
             <div
+                v-if="Number(valorFupa) > 0"
                 class="flex justify-between gap-3 text-[15px] leading-[normal]"
             >
                 <span class="text-muted-foreground">FUPA</span>
                 <span class="font-heading font-bold">{{
-                    formatearPesos(cobro.fupa)
+                    formatearPesos(valorFupa)
                 }}</span>
             </div>
             <div
@@ -161,7 +161,8 @@ function alEscribir(evento: Event): void {
                 <span class="font-semibold">Total a cobrar</span>
                 <span class="font-heading font-extrabold">{{
                     formatearPesos(
-                        Math.max(0, cobro.valor - cobro.descuento) + cobro.fupa,
+                        Math.max(0, cobro.valor - cobro.descuento) +
+                            Number(valorFupa),
                     )
                 }}</span>
             </div>

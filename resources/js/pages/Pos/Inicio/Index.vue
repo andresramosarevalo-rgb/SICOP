@@ -5,7 +5,6 @@ import {
     Building2,
     GraduationCap,
     CarFront,
-    HandCoins,
     Wallet,
     Landmark,
     Tag,
@@ -35,13 +34,6 @@ const todasLasSecciones = [
         href: pos.sedes.index(),
     },
     {
-        titulo: 'Valores de los comparendos',
-        soloSuperAdmin: true,
-        icono: Tag,
-        detalle: 'Valor de cada tipo de comparendo, del que sale el del curso.',
-        href: pos.precios.index(),
-    },
-    {
         titulo: 'Consolidado Sedes',
         icono: GraduationCap,
         detalle: 'Cursos registrados, por sede y rango de fechas.',
@@ -54,10 +46,10 @@ const todasLasSecciones = [
         href: pos.soats.index(),
     },
     {
-        titulo: 'Tarifas del gestor',
-        icono: HandCoins,
-        detalle: 'Pago al gestor por tipo de comparendo, base y por sede.',
-        href: pos.tarifas.index(),
+        titulo: 'Valores',
+        icono: Tag,
+        detalle: 'Comparendos, tarifas del gestor, base de caja y FUPA.',
+        href: pos.valores.index(),
     },
     {
         titulo: 'Cierres de caja',

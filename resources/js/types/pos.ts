@@ -4,6 +4,7 @@ export type Sede = {
     ciudad: string;
     direccion: string;
     valor_base_caja: string;
+    cobra_fupa: boolean;
     es_activa: boolean;
     usuarios_count?: number;
 };
@@ -56,6 +57,11 @@ export type FilaTarifaGestor = {
     valor_base: string;
     ajuste: { id: number; valor_pago_gestor: string } | null;
 };
+
+export type FilaValorSede = Pick<
+    Sede,
+    'id' | 'nombre' | 'ciudad' | 'valor_base_caja' | 'cobra_fupa'
+>;
 
 export type FilaPrecioCurso = {
     codigo: string;

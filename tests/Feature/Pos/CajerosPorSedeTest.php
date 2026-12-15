@@ -85,7 +85,7 @@ test('el cajero no accede a otra sede ni a gestion', function () {
     $this->get(route('pos.sedes.soats.index', $otra))->assertForbidden();
     $this->get(route('pos.sedes.cierre.show', $otra))->assertForbidden();
 
-    foreach (['pos.sedes.index', 'pos.tarifas.index', 'pos.cursos.index', 'pos.soats.index',
+    foreach (['pos.sedes.index', 'pos.valores.index', 'pos.cursos.index', 'pos.soats.index',
         'pos.cierres.index', 'nomina.inicio.index', 'admin.auditoria.index', 'admin.usuarios.index'] as $ruta) {
         $this->get(route($ruta))->assertForbidden();
     }
