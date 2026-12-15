@@ -87,14 +87,15 @@ test('el administrador de sede no opera registros de otra sede', function () {
 // Issue #174, criterio 3: tarifas del gestor de su sede.
 test('el administrador de sede solo ve y ajusta la tarifa de su sede', function () {
     $this->actingAs($this->administradorA)
-        ->get(route('pos.tarifas.index'))
+        ->get(route('pos.valores.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('sedeId', $this->sedeA->id)
-            ->where('puedeEditarBase', false)
-            ->has('sedes', 1));
+            ->where('secciones', ['gestor'])
+            ->where('gestor.sedeId', $this->sedeA->id)
+            ->where('gestor.puedeEditarBase', false)
+            ->has('gestor.sedes', 1));
 
-    $this->get(route('pos.tarifas.index', ['sede_id' => $this->sedeB->id]))
-        ->assertInertia(fn (Assert $page) => $page->where('sedeId', $this->sedeA->id));
+    $this->get(route('pos.valores.index', ['seccion' => 'sedes', 'sede_id' => $this->sedeB->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('seccion', 'gestor')->where('gestor.sedeId', $this->sedeA->id)->missing('sedes'));
 
     $datos = ['codigo_infraccion' => 'A', 'valor_pago_gestor' => 12000];
 
@@ -137,11 +138,11 @@ test('el super administrador ve todas las sedes en POS y auditoría', function (
         ->get(route('pos.cursos.index', ['desde' => '2026-10-15', 'hasta' => '2026-10-15']))
         ->assertInertia(fn (Assert $page) => $page->has('cursos', 2));
 
-    $this->get(route('pos.tarifas.index'))
+    $this->get(route('pos.valores.index', ['seccion' => 'gestor']))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('sedeId', null)
-            ->where('puedeEditarBase', true)
-            ->has('sedes', 2));
+            ->where('gestor.sedeId', null)
+            ->where('gestor.puedeEditarBase', true)
+            ->has('gestor.sedes', 2));
 
     $descripciones = collect($this->get(route('admin.auditoria.index'))->viewData('page')['props']['auditorias']['data'])
         ->pluck('sede_id');

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
-import InputDinero from '@/components/InputDinero.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { Sede } from '@/types';
@@ -58,21 +57,6 @@ defineProps<{
                 required
             />
             <InputError :message="errors.direccion" />
-        </div>
-        <div class="flex flex-col gap-2">
-            <Label
-                for="valor_base_caja"
-                class="text-sm leading-[normal] font-semibold"
-                >Base de caja</Label
-            >
-            <InputDinero
-                id="valor_base_caja"
-                name="valor_base_caja"
-                class="campo-sicop"
-                :default-value="sede?.valor_base_caja ?? 0"
-                required
-            />
-            <InputError :message="errors.valor_base_caja" />
         </div>
         <label
             for="es_activa"

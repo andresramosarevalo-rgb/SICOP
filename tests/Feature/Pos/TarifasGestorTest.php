@@ -18,17 +18,17 @@ test('la pantalla lista los diez tipos de comparendo con su tarifa base', functi
     $this->seed(PosSeeder::class);
 
     $this->actingAs($this->gerente)
-        ->get(route('pos.tarifas.index'))
+        ->get(route('pos.valores.index', ['seccion' => 'gestor']))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Pos/Tarifas/Index')
-            ->where('sedeId', null)
-            ->has('filas', 10)
-            ->where('filas.0.codigo', 'A')
-            ->where('filas.0.valor_base', '0.00')
-            ->where('filas.1.valor_base', '10000.00')
-            ->where('filas.2.valor_base', '20000.00')
-            ->where('filas.3.valor_base', '30000.00')
-            ->where('filas.7.valor_base', '5000.00'));
+            ->component('Pos/Valores/Index')
+            ->where('gestor.sedeId', null)
+            ->has('gestor.filas', 10)
+            ->where('gestor.filas.0.codigo', 'A')
+            ->where('gestor.filas.0.valor_base', '0.00')
+            ->where('gestor.filas.1.valor_base', '10000.00')
+            ->where('gestor.filas.2.valor_base', '20000.00')
+            ->where('gestor.filas.3.valor_base', '30000.00')
+            ->where('gestor.filas.7.valor_base', '5000.00'));
 });
 
 // Issue #75, criterio 5
@@ -37,20 +37,20 @@ test('al elegir una sede muestra su ajuste junto a la tarifa base', function () 
     $ajuste = TarifaGestor::factory()->paraSede($this->sede)->create(['codigo_infraccion' => 'C', 'valor_pago_gestor' => 25000]);
 
     $this->actingAs($this->gerente)
-        ->get(route('pos.tarifas.index', ['sede_id' => $this->sede->id]))
+        ->get(route('pos.valores.index', ['seccion' => 'gestor', 'sede_id' => $this->sede->id]))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('sedeId', $this->sede->id)
-            ->where('filas.2.valor_base', '20000.00')
-            ->where('filas.2.ajuste.id', $ajuste->id)
-            ->where('filas.2.ajuste.valor_pago_gestor', '25000.00')
-            ->where('filas.0.ajuste', null));
+            ->where('gestor.sedeId', $this->sede->id)
+            ->where('gestor.filas.2.valor_base', '20000.00')
+            ->where('gestor.filas.2.ajuste.id', $ajuste->id)
+            ->where('gestor.filas.2.ajuste.valor_pago_gestor', '25000.00')
+            ->where('gestor.filas.0.ajuste', null));
 });
 
 // Issue #75, criterio 5
 test('el gerente crea y actualiza la tarifa base sin duplicarla', function () {
     $this->actingAs($this->gerente)
         ->post(route('pos.tarifas.store'), ['codigo_infraccion' => 'B', 'valor_pago_gestor' => '10000'])
-        ->assertRedirect(route('pos.tarifas.index'));
+        ->assertRedirect(route('pos.valores.index', ['seccion' => 'gestor']));
 
     $this->actingAs($this->gerente)
         ->post(route('pos.tarifas.store'), ['codigo_infraccion' => 'B', 'valor_pago_gestor' => '12000']);
@@ -68,7 +68,7 @@ test('el gerente fija un ajuste para una sede sin cambiar la base', function () 
 
     $this->actingAs($this->gerente)
         ->post(route('pos.tarifas.store'), ['codigo_infraccion' => 'B', 'sede_id' => $this->sede->id, 'valor_pago_gestor' => '15000'])
-        ->assertRedirect(route('pos.tarifas.index', ['sede_id' => $this->sede->id]));
+        ->assertRedirect(route('pos.valores.index', ['seccion' => 'gestor', 'sede_id' => $this->sede->id]));
 
     expect(TarifaGestor::count())->toBe(2)
         ->and(TarifaGestor::whereNull('sede_id')->first()->valor_pago_gestor)->toBe('10000.00')
@@ -82,7 +82,7 @@ test('el gerente quita el ajuste de una sede pero no puede eliminar la tarifa ba
 
     $this->actingAs($this->gerente)
         ->delete(route('pos.tarifas.destroy', $ajuste))
-        ->assertRedirect(route('pos.tarifas.index', ['sede_id' => $this->sede->id]));
+        ->assertRedirect(route('pos.valores.index', ['seccion' => 'gestor', 'sede_id' => $this->sede->id]));
 
     $this->actingAs($this->gerente)
         ->delete(route('pos.tarifas.destroy', $base))
@@ -108,7 +108,7 @@ test('la tarifa necesita un tipo válido, una sede registrada y un valor no nega
 test('el usuario de una sede no puede ver ni cambiar las tarifas del gestor', function () {
     $usuarioSede = User::factory()->paraSede($this->sede)->create();
 
-    $this->actingAs($usuarioSede)->get(route('pos.tarifas.index'))->assertForbidden();
+    $this->actingAs($usuarioSede)->get(route('pos.valores.index'))->assertForbidden();
     $this->actingAs($usuarioSede)
         ->post(route('pos.tarifas.store'), ['codigo_infraccion' => 'B', 'valor_pago_gestor' => '1'])
         ->assertForbidden();

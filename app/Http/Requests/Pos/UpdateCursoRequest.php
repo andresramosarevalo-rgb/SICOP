@@ -29,4 +29,14 @@ class UpdateCursoRequest extends StoreCursoRequest
             ? $curso->precio()
             : parent::buscarPrecio();
     }
+
+    /**
+     * El curso conserva la FUPA con que se registró.
+     */
+    protected function buscarFupa(): string
+    {
+        $curso = $this->route('curso');
+
+        return $curso instanceof Curso ? $curso->valor_fupa : '0.00';
+    }
 }

@@ -84,7 +84,6 @@ enum TipoImportacion: string
             ['campo' => 'referido', 'encabezado' => 'Referido', 'tipo' => 'lista', 'opciones' => Referido::opciones(), 'ayuda' => 'Opcional.'],
             ['campo' => 'codigo_infraccion', 'encabezado' => 'Código de infracción', 'tipo' => 'lista', 'opciones' => array_map(fn (array $o) => ['valor' => $o['valor'], 'etiqueta' => $o['valor']], CodigoInfraccion::opciones()), 'ayuda' => 'Letra de la A a la J. El valor del curso sale del valor de este comparendo.'],
             ['campo' => 'valor_descuento', 'encabezado' => 'Valor del descuento', 'tipo' => 'dinero', 'ayuda' => 'Opcional. Pesos que se rebajan del valor del curso.'],
-            ['campo' => 'valor_fupa', 'encabezado' => 'Valor de la FUPA', 'tipo' => 'dinero', 'ayuda' => 'Opcional. Pesos que se suman al valor del curso.'],
             ['campo' => 'porcentaje_descuento', 'encabezado' => 'Descuento (%)', 'tipo' => 'entero', 'ayuda' => 'Descuento del comparendo: 25 o 50. Con él se calcula el valor del curso.'],
             ...$pago,
         ];

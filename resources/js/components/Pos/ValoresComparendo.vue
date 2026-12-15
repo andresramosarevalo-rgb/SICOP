@@ -1,23 +1,12 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form } from '@inertiajs/vue3';
 import PrecioCursoController from '@/actions/App/Http/Controllers/Pos/PrecioCursoController';
 import InputDinero from '@/components/InputDinero.vue';
 import InputError from '@/components/InputError.vue';
-import PaginaPos from '@/components/Pos/PaginaPos.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import { Button } from '@/components/ui/button';
 import { formatearPesos } from '@/lib/formato';
-import pos from '@/routes/pos';
 import type { FilaPrecioCurso } from '@/types';
-
-defineOptions({
-    layout: {
-        breadcrumbs: [
-            { title: 'Punto de venta', href: pos.inicio.index() },
-            { title: 'Valores de los comparendos', href: '' },
-        ],
-    },
-});
 
 defineProps<{
     porcentajesDescuento: number[];
@@ -26,27 +15,16 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Valores de los comparendos" />
-
-    <PaginaPos>
-        <header class="rv flex flex-col gap-2" style="--i: 1">
-            <h1
-                class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
-            >
-                Valores de los comparendos
-            </h1>
-            <p class="text-[17px] leading-[1.6] text-muted-foreground">
-                Valor de cada tipo de comparendo, igual en todas las sedes. El
-                curso vale la cuarta parte del comparendo ya descontado,
-                aproximada hacia arriba a la centena. Un cambio aplica a los
-                cursos que se registren desde ese momento; los ya registrados
-                conservan su valor.
-            </p>
-        </header>
-
+    <div class="flex flex-col gap-5">
+        <p class="text-[15px] leading-[1.6] text-muted-foreground">
+            Valor de cada tipo de comparendo, igual en todas las sedes. El curso
+            vale la cuarta parte del comparendo ya descontado, aproximada hacia
+            arriba a la centena. Un cambio aplica a los cursos que se registren
+            desde ese momento; los ya registrados conservan su valor.
+        </p>
         <PanelTabla
             titulo="Valor por tipo de comparendo"
-            :indice="2"
+            :indice="3"
             relleno="16px"
         >
             <table class="min-w-[560px]">
@@ -120,5 +98,5 @@ defineProps<{
                 </tbody>
             </table>
         </PanelTabla>
-    </PaginaPos>
+    </div>
 </template>

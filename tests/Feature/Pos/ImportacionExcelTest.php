@@ -4,6 +4,7 @@ use App\Enums\Rol;
 use App\Enums\TipoImportacion;
 use App\Models\CierreCaja;
 use App\Models\Curso;
+use App\Models\ParametroPos;
 use App\Models\Sede;
 use App\Models\Soat;
 use App\Models\TarifaGestor;
@@ -184,14 +185,17 @@ test('el descuento es opcional en el Excel y se resta del precio', function () {
         ->and(Curso::where('numero_documento', '555')->sole())->valor_curso->toBe('300000.00')->valor_descuento->toBe('0.00');
 });
 
-test('la FUPA es opcional en el Excel y se suma al valor del curso', function () {
+test('al importar, la sede que cobra FUPA la suma a cada curso', function () {
+    ParametroPos::factory()->create(['valor_fupa' => 20000]);
+    $this->sede->update(['cobra_fupa' => true]);
+
     importar($this->cajero, $this->sede, TipoImportacion::Cursos, excelDe(TipoImportacion::Cursos, [
-        filaCurso(['valor_fupa' => 20000]),
+        filaCurso(),
         filaCurso(['numero_documento' => '555', 'porcentaje_descuento' => 25]),
     ]))->assertSessionHasNoErrors();
 
     expect(Curso::where('numero_documento', '1122924125')->sole())->valor_curso->toBe('320000.00')->valor_fupa->toBe('20000.00')
-        ->and(Curso::where('numero_documento', '555')->sole())->valor_curso->toBe('450000.00')->valor_fupa->toBe('0.00');
+        ->and(Curso::where('numero_documento', '555')->sole())->valor_curso->toBe('470000.00')->valor_fupa->toBe('20000.00');
 });
 
 test('la plantilla anterior, con el valor del curso escrito a mano, se rechaza', function () {

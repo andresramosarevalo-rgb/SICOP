@@ -17,19 +17,20 @@ test('la pantalla lista los diez tipos de comparendo con su valor o sin él', fu
     PrecioCurso::factory()->create(['codigo_infraccion' => 'B', 'valor_comparendo' => 633200]);
 
     $this->actingAs($this->gerente)
-        ->get(route('pos.precios.index'))
+        ->get(route('pos.valores.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Pos/Precios/Index')
-            ->has('filas', 10)
-            ->where('filas.0', ['codigo' => 'A', 'valor_comparendo' => null, 'valores_curso' => null])
-            ->where('filas.1', ['codigo' => 'B', 'valor_comparendo' => '633200.00', 'valores_curso' => ['25' => '118800.00', '50' => '79200.00']]));
+            ->component('Pos/Valores/Index')
+            ->where('seccion', 'comparendos')
+            ->has('comparendos.filas', 10)
+            ->where('comparendos.filas.0', ['codigo' => 'A', 'valor_comparendo' => null, 'valores_curso' => null])
+            ->where('comparendos.filas.1', ['codigo' => 'B', 'valor_comparendo' => '633200.00', 'valores_curso' => ['25' => '118800.00', '50' => '79200.00']]));
 });
 
 test('el súper administrador fija y cambia un precio sin duplicarlo', function () {
     foreach (['81600', '85000'] as $valor) {
         $this->actingAs($this->gerente)
             ->post(route('pos.precios.store'), ['codigo_infraccion' => 'A', 'valor_comparendo' => $valor])
-            ->assertRedirect(route('pos.precios.index'));
+            ->assertRedirect(route('pos.valores.index', ['seccion' => 'comparendos']));
     }
 
     expect(PrecioCurso::sole()->valor_comparendo)->toBe('85000.00');
@@ -46,7 +47,8 @@ test('el precio exige un tipo válido y un valor mayor que cero', function () {
 test('el administrador y el cajero de una sede no ven ni cambian los precios', function (Rol $rol) {
     $usuario = User::factory()->paraSede($this->sede)->create(['rol' => $rol]);
 
-    $this->actingAs($usuario)->get(route('pos.precios.index'))->assertForbidden();
+    $respuesta = $this->actingAs($usuario)->get(route('pos.valores.index', ['seccion' => 'comparendos']));
+    $rol === Rol::Cajero ? $respuesta->assertForbidden() : $respuesta->assertInertia(fn (Assert $page) => $page->missing('comparendos'));
     $this->actingAs($usuario)
         ->post(route('pos.precios.store'), ['codigo_infraccion' => 'A', 'valor_comparendo' => 1])
         ->assertForbidden();
