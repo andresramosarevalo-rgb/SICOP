@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { Form, Head, router } from '@inertiajs/vue3';
+import { Form, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import TarifaGestorController from '@/actions/App/Http/Controllers/Pos/TarifaGestorController';
-import PaginaPos from '@/components/Pos/PaginaPos.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -12,15 +11,6 @@ import { Label } from '@/components/ui/label';
 import { formatearPesos } from '@/lib/formato';
 import pos from '@/routes/pos';
 import type { FilaTarifaGestor, Sede } from '@/types';
-
-defineOptions({
-    layout: {
-        breadcrumbs: [
-            { title: 'Punto de venta', href: pos.inicio.index() },
-            { title: 'Tarifas del gestor', href: '' },
-        ],
-    },
-});
 
 const props = defineProps<{
     sedes: Pick<Sede, 'id' | 'nombre'>[];
@@ -40,31 +30,28 @@ const tituloTabla = computed(() => {
 function elegirSede(evento: Event): void {
     const sedeId = (evento.target as HTMLSelectElement).value;
 
-    router.get(pos.tarifas.index(), sedeId ? { sede_id: sedeId } : {}, {
-        preserveScroll: true,
-    });
+    router.get(
+        pos.valores.index({
+            query: {
+                seccion: 'gestor',
+                ...(sedeId ? { sede_id: sedeId } : {}),
+            },
+        }),
+        {},
+        { preserveScroll: true },
+    );
 }
 </script>
 
 <template>
-    <Head title="Tarifas del gestor" />
-
-    <PaginaPos>
-        <header class="rv flex flex-col gap-2" style="--i: 1">
-            <h1
-                class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
-            >
-                Tarifas del gestor
-            </h1>
-            <p class="text-[17px] leading-[1.6] text-muted-foreground">
-                La tarifa base aplica a todas las sedes. Cada sede puede tener
-                un ajuste propio.
-            </p>
-        </header>
-
+    <div class="flex flex-col gap-5">
+        <p class="text-[15px] leading-[1.6] text-muted-foreground">
+            La tarifa base aplica a todas las sedes. Cada sede puede tener un
+            ajuste propio.
+        </p>
         <div
             class="rv flex flex-wrap items-end gap-4 rounded-[20px] border bg-card px-6 py-5"
-            style="--i: 2"
+            style="--i: 3"
         >
             <div class="flex min-w-[280px] flex-col gap-2">
                 <Label for="sede" class="text-sm leading-[normal] font-semibold"
@@ -90,7 +77,7 @@ function elegirSede(evento: Event): void {
             </div>
         </div>
 
-        <PanelTabla :titulo="tituloTabla" :indice="3" relleno="16px">
+        <PanelTabla :titulo="tituloTabla" :indice="4" relleno="16px">
             <table class="min-w-[720px]">
                 <thead>
                     <tr>
@@ -190,5 +177,5 @@ function elegirSede(evento: Event): void {
                 </tbody>
             </table>
         </PanelTabla>
-    </PaginaPos>
+    </div>
 </template>

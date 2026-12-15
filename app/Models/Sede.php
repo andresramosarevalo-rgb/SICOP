@@ -20,11 +20,12 @@ use Illuminate\Support\Carbon;
  * @property string $ciudad
  * @property string $direccion
  * @property string $valor_base_caja
+ * @property bool $cobra_fupa Si a sus cursos se les suma la FUPA.
  * @property bool $es_activa
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['nombre', 'ciudad', 'direccion', 'valor_base_caja', 'es_activa'])]
+#[Fillable(['nombre', 'ciudad', 'direccion', 'valor_base_caja', 'cobra_fupa', 'es_activa'])]
 class Sede extends Model
 {
     /** @use HasFactory<SedeFactory> */
@@ -127,6 +128,7 @@ class Sede extends Model
     {
         return [
             'valor_base_caja' => 'decimal:2',
+            'cobra_fupa' => 'boolean',
             'es_activa' => 'boolean',
         ];
     }

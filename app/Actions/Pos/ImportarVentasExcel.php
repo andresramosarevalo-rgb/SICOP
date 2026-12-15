@@ -9,6 +9,7 @@ use App\Http\Requests\Pos\StoreCursoRequest;
 use App\Http\Requests\Pos\StoreSoatRequest;
 use App\Models\CierreCaja;
 use App\Models\Sede;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -40,6 +41,10 @@ class ImportarVentasExcel
         foreach ($filas as $numero => $fila) {
             /** @var StoreCursoRequest|StoreSoatRequest $solicitud */
             $solicitud = $tipo->solicitud()::create('/', 'POST', $fila);
+            // Las reglas leen la sede de la ruta, como en el formulario.
+            $ruta = (new Route('POST', '/', []))->bind($solicitud);
+            $ruta->setParameter('sede', $sede);
+            $solicitud->setRouteResolver(fn () => $ruta);
             $validador = Validator::make($fila, $solicitud->rules(), $solicitud->messages(), $encabezados);
             $validador->after($solicitud->after());
             $solicitud->setValidator($validador);

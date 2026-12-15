@@ -228,7 +228,7 @@ test('el pago mixto exige los valores por medio y la forma de pago debe ser vál
 
 // Issue #74, criterio 1
 test('al editar el curso cambiando a una forma simple se reasignan los valores por medio', function () {
-    $curso = Curso::factory()->for($this->sede)->create(['codigo_infraccion' => 'C', 'valor_curso' => 420000]);
+    $curso = Curso::factory()->for($this->sede)->create(['codigo_infraccion' => 'C', 'porcentaje_descuento' => 50, 'valor_curso' => 420000]);
 
     $this->actingAs($this->gerente)
         ->put(route('pos.cursos.update', $curso), datosCurso(['forma_pago' => 'qr']))

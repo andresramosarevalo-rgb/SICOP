@@ -195,16 +195,16 @@ test('el soporte solo lo descarga quien opera la sede', function () {
 });
 
 // Issue #76, criterio 2
-test('el gerente fija la base de caja de la sede', function () {
+test('el gerente fija la base de caja de la sede en Valores', function () {
+    $sedes = fn (string $base) => ['sedes' => [['id' => $this->sede->id, 'valor_base_caja' => $base]]];
+
     $this->actingAs($this->gerente)
-        ->put(route('pos.sedes.update', $this->sede), ['nombre' => $this->sede->nombre, 'ciudad' => 'Villavicencio', 'direccion' => 'Calle 1', 'valor_base_caja' => '350000'])
-        ->assertRedirect();
+        ->post(route('pos.valores.sedes.store'), $sedes('350000'))
+        ->assertRedirect(route('pos.valores.index', ['seccion' => 'sedes']));
 
     expect($this->sede->fresh()->valor_base_caja)->toBe('350000.00');
 
-    $this->actingAs($this->gerente)
-        ->put(route('pos.sedes.update', $this->sede), ['nombre' => $this->sede->nombre, 'ciudad' => 'Villavicencio', 'direccion' => 'Calle 1', 'valor_base_caja' => '-1'])
-        ->assertSessionHasErrors('valor_base_caja');
+    $this->post(route('pos.valores.sedes.store'), $sedes('-1'))->assertSessionHasErrors('sedes.0.valor_base_caja');
 });
 
 // Issue #134, criterio 1

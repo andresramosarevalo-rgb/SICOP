@@ -13,6 +13,7 @@ use App\Http\Requests\Pos\StoreCursoRequest;
 use App\Http\Requests\Pos\UpdateCursoRequest;
 use App\Models\CierreCaja;
 use App\Models\Curso;
+use App\Models\ParametroPos;
 use App\Models\PrecioCurso;
 use App\Models\Sede;
 use Illuminate\Http\RedirectResponse;
@@ -66,6 +67,7 @@ class CursoController extends Controller
         return Inertia::render('Pos/Cursos/Create', [
             'sede' => $sede,
             ...$this->opcionesFormulario(),
+            'valorFupa' => ParametroPos::fupaPara($sede),
         ]);
     }
 
@@ -109,6 +111,7 @@ class CursoController extends Controller
             'sede' => $curso->sede,
             ...$this->opcionesFormulario(),
             'precios' => $precios,
+            'valorFupa' => $curso->valor_fupa,
         ]);
     }
 

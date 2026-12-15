@@ -25,10 +25,6 @@ const descuentoInicial = Number(props.curso?.valor_descuento ?? 0);
 
 const conDescuento = ref(descuentoInicial > 0);
 
-const fupaInicial = Number(props.curso?.valor_fupa ?? 0);
-
-const conFupa = ref(fupaInicial > 0);
-
 const porcentaje = ref(
     props.curso
         ? Number(props.curso.porcentaje_descuento)
@@ -212,27 +208,6 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 required
             />
             <InputError :message="errors.valor_descuento" />
-        </div>
-        <div class="flex flex-col gap-2">
-            <Label for="con_fupa" :class="claseEtiqueta">FUPA</Label>
-            <select id="con_fupa" v-model="conFupa" :class="claseSelect">
-                <option :value="false">Sin FUPA</option>
-                <option :value="true">Con FUPA</option>
-            </select>
-        </div>
-        <div v-if="conFupa" class="flex flex-col gap-2">
-            <Label for="valor_fupa" :class="claseEtiqueta"
-                >Valor de la FUPA</Label
-            >
-            <InputDinero
-                class="campo-sicop"
-                id="valor_fupa"
-                name="valor_fupa"
-                placeholder="Pesos que se suman"
-                :default-value="fupaInicial || null"
-                required
-            />
-            <InputError :message="errors.valor_fupa" />
         </div>
         <div class="flex flex-col gap-2">
             <Label for="celular" :class="claseEtiqueta">Celular</Label>
