@@ -21,8 +21,8 @@ const etiquetasFormaPago: Record<string, string> = {
 /**
  * Nombre de una forma de pago para mostrar en pantalla, por ejemplo `Datáfono`.
  */
-export function etiquetaFormaPago(forma: string): string {
-    return etiquetasFormaPago[forma] ?? forma;
+export function etiquetaFormaPago(forma: string | null): string {
+    return forma ? (etiquetasFormaPago[forma] ?? forma) : '—';
 }
 
 /**

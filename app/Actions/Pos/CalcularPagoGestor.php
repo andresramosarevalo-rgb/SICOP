@@ -10,11 +10,12 @@ class CalcularPagoGestor
 {
     /**
      * Valor que se paga al gestor por un curso: cero si el referido no es Gestor; si lo es, el
-     * ajuste de la sede para el código de infracción o, si no lo tiene, la tarifa base.
+     * ajuste de la sede para el código de infracción o, si no lo tiene, la tarifa base. Sin código
+     * aún no se sabe: cero.
      */
-    public function ejecutar(int $sedeId, CodigoInfraccion $codigo, ?Referido $referido): string
+    public function ejecutar(int $sedeId, ?CodigoInfraccion $codigo, ?Referido $referido): string
     {
-        if ($referido !== Referido::Gestor) {
+        if ($referido !== Referido::Gestor || $codigo === null) {
             return '0.00';
         }
 

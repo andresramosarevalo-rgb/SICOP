@@ -1,12 +1,21 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { formatearPesos } from '@/lib/formato';
 import type { ResumenCaja } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     resumen: ResumenCaja;
     valorGastos: number;
     valorEfectivoEsperado: number;
 }>();
+
+/**
+ * Lo que los pagos del día tomaron por encima de su efectivo y de la base.
+ */
+const faltante = computed(
+    () =>
+        -(props.valorEfectivoEsperado + Number(props.resumen.valor_base_caja)),
+);
 </script>
 
 <template>
@@ -87,13 +96,13 @@ defineProps<{
                 >
                     {{ formatearPesos(Math.max(0, valorEfectivoEsperado)) }}
                 </dd>
-                <dd
-                    v-if="valorEfectivoEsperado < 0"
-                    class="mt-1 text-sm text-warning"
-                >
+                <dd class="mt-1 text-xs text-ink-3">
+                    Sin contar la base de caja.
+                </dd>
+                <dd v-if="faltante > 0" class="mt-1 text-sm text-warning">
                     Los pagos del día superaron su efectivo y la base en
-                    {{ formatearPesos(-valorEfectivoEsperado) }}, que salen del
-                    acumulado sin consignar.
+                    {{ formatearPesos(faltante) }}, que salen del acumulado sin
+                    consignar.
                 </dd>
             </div>
         </dl>

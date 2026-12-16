@@ -8,6 +8,7 @@ enum TipoDocumento: string
     case CedulaExtranjeria = 'CE';
     case Pasaporte = 'PA';
     case PermisoProteccionTemporal = 'PPT';
+    case TarjetaIdentidad = 'TI';
 
     /**
      * Nombre del tipo de documento para mostrar en pantalla.
@@ -19,6 +20,7 @@ enum TipoDocumento: string
             self::CedulaExtranjeria => 'Cédula de extranjería',
             self::Pasaporte => 'Pasaporte',
             self::PermisoProteccionTemporal => 'Permiso por protección temporal',
+            self::TarjetaIdentidad => 'Tarjeta de identidad',
         };
     }
 

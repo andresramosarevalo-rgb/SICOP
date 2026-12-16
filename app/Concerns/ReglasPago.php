@@ -21,19 +21,20 @@ trait ReglasPago
      * Reglas de la forma de pago y de los valores por medio.
      *
      * @param  list<FormaPago>  $formas  Formas de pago que acepta la venta.
+     * @param  bool  $obligatorio  Falso si la venta puede guardarse sin la forma de pago ni sus valores.
      * @return array<string, array<int, ValidationRule|string>>
      */
-    protected function reglasPago(array $formas): array
+    protected function reglasPago(array $formas, bool $obligatorio = true): array
     {
         $medios = array_filter(
             ['valor_efectivo', 'valor_datafono', 'valor_qr'],
             fn (string $medio) => $medio !== 'valor_datafono' || in_array(FormaPago::Datafono, $formas, true),
         );
 
-        $reglas = ['forma_pago' => ['required', Rule::in(array_map(fn (FormaPago $forma) => $forma->value, $formas))]];
+        $reglas = ['forma_pago' => [$obligatorio ? 'required' : 'nullable', Rule::in(array_map(fn (FormaPago $forma) => $forma->value, $formas))]];
 
         foreach ($medios as $medio) {
-            $reglas[$medio] = ['nullable', 'required_if:forma_pago,mixto', 'numeric', 'min:0', 'decimal:0,2', 'max:9999999999999'];
+            $reglas[$medio] = ['nullable', ...($obligatorio ? ['required_if:forma_pago,mixto'] : []), 'numeric', 'min:0', 'decimal:0,2', 'max:9999999999999'];
         }
 
         return $reglas;
@@ -62,7 +63,7 @@ trait ReglasPago
 
     /**
      * Datos validados con los valores por medio ya resueltos: si el pago no es mixto, todo el valor
-     * va al medio elegido.
+     * va al medio elegido; sin forma de pago, ningún medio suma.
      *
      * @param  list<FormaPago>  $formas  Formas de pago que acepta la venta.
      * @return array<string, mixed>
@@ -70,7 +71,7 @@ trait ReglasPago
     protected function datosConPago(mixed $valorVenta, array $formas): array
     {
         $datos = $this->validated();
-        $forma = FormaPago::from($datos['forma_pago']);
+        $forma = FormaPago::tryFrom((string) ($datos['forma_pago'] ?? ''));
 
         foreach ([FormaPago::Efectivo, FormaPago::Datafono, FormaPago::Qr] as $medio) {
             if (! in_array($medio, $formas, true)) {

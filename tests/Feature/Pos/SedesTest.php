@@ -3,6 +3,7 @@
 use App\Enums\Rol;
 use App\Enums\TipoImportacion;
 use App\Models\CierreCaja;
+use App\Models\ComprobanteCurso;
 use App\Models\Consignacion;
 use App\Models\Curso;
 use App\Models\GastoCaja;
@@ -124,6 +125,7 @@ test('todas las rutas de POS responden 403 al cajero y redirigen al visitante al
     $modelos = [
         'sede' => Sede::factory()->create(),
         'curso' => Curso::factory()->create(),
+        'comprobante' => ComprobanteCurso::factory()->create(),
         'soat' => Soat::factory()->create(),
         'tarifa' => TarifaGestor::factory()->create(),
         'gasto' => GastoCaja::factory()->create(),
@@ -152,7 +154,7 @@ test('todas las rutas de POS responden 403 al cajero y redirigen al visitante al
         }
     }
 
-    expect($rutas)->toHaveCount(39)
+    expect($rutas)->toHaveCount(40)
         ->and($expuestas)->toBe([]);
 });
 

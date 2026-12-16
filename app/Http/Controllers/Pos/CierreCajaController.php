@@ -11,6 +11,7 @@ use App\Http\Requests\Pos\CerrarCajaRequest;
 use App\Http\Requests\Pos\ConsultarCierreRequest;
 use App\Http\Requests\Pos\ReabrirCajaRequest;
 use App\Models\CierreCaja;
+use App\Models\Curso;
 use App\Models\Sede;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -41,10 +42,11 @@ class CierreCajaController extends Controller
             'resumen' => $resumen,
             'gastos' => $gastos,
             'valorGastos' => $valorGastos,
-            'valorEfectivoEsperado' => (float) $resumen['valor_base_caja'] + (float) $resumen['valor_efectivo_ventas'] - (float) $resumen['valor_pago_gestores'] - $valorGastos,
+            'valorEfectivoEsperado' => (float) $resumen['valor_efectivo_ventas'] - (float) $resumen['valor_pago_gestores'] - $valorGastos,
             'estaCerrado' => $cierre?->estaCerrado() ?? false,
             'valorDisponibleParaGastos' => $cierre?->estaCerrado() ? 0 : max(0.0, $calcularSaldo->disponibleParaGastos($sede, $fecha)),
             'cierre' => $cierre?->estaCerrado() ? $cierre->load('cerradoPor:id,name') : null,
+            'cursosIncompletos' => $cierre?->estaCerrado() ? 0 : Curso::contarIncompletos($sede->id, $fecha),
             'yaSeConsigno' => $cierre?->estaCerrado() ? $reabrirCaja->yaSeConsigno($cierre) : false,
         ]);
     }

@@ -159,7 +159,7 @@ test('las cifras cerradas no cambian aunque cambie la tarifa o se editen las ven
             ->where('estaCerrado', true)
             ->where('resumen.valor_efectivo_ventas', '680000.00')
             ->where('resumen.valor_pago_gestores', '30000.00')
-            ->where('valorEfectivoEsperado', 850000)
+            ->where('valorEfectivoEsperado', 650000)
             ->where('cierre.valor_a_consignar', '650000.00')
             ->where('cierre.cerrado_por.name', $this->usuarioSede->name));
 });

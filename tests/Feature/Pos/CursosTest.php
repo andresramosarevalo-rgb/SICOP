@@ -57,10 +57,11 @@ test('el formulario ofrece los tipos de documento y los descuentos de 25 % y 50 
 });
 
 // Issue #69, criterio 2
-test('los datos del curso son obligatorios', function () {
+test('del curso solo son obligatorios la fecha y el descuento del comparendo, que el formulario trae llenos', function () {
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cursos.store', $this->sede), [])
-        ->assertSessionHasErrors(['fecha', 'tipo_documento', 'numero_documento', 'celular', 'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'codigo_infraccion', 'porcentaje_descuento', 'forma_pago']);
+        ->assertSessionHasErrors(['fecha', 'porcentaje_descuento'])
+        ->assertSessionDoesntHaveErrors(['tipo_documento', 'numero_documento', 'celular', 'numero_certificado', 'numero_comparendo', 'secretaria_transito', 'hora_inicio', 'codigo_infraccion', 'forma_pago']);
 
     expect(Curso::count())->toBe(0);
 });
@@ -216,10 +217,12 @@ test('el pago mixto con una suma distinta al valor del curso se rechaza', functi
 });
 
 // Issue #74, criterio 2
-test('el pago mixto exige los valores por medio y la forma de pago debe ser válida', function () {
+test('el pago mixto sin valores por medio queda incompleto y la forma de pago debe ser válida', function () {
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['forma_pago' => 'mixto']))
-        ->assertSessionHasErrors(['valor_efectivo', 'valor_datafono', 'valor_qr']);
+        ->assertSessionHasNoErrors();
+
+    expect(Curso::first()->esta_completo)->toBeFalse();
 
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['forma_pago' => 'cheque']))
