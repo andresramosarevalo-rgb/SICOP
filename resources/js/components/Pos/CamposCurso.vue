@@ -70,15 +70,19 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 id="tipo_documento"
                 name="tipo_documento"
                 :class="claseSelect"
-                required
             >
+                <option value="" :selected="curso && !curso.tipo_documento">
+                    Seleccione el tipo
+                </option>
                 <option
                     v-for="tipo in tiposDocumento"
                     :key="tipo.valor"
                     :value="tipo.valor"
                     :selected="
                         tipo.valor ===
-                        (curso?.tipo_documento ?? tiposDocumento[0]?.valor)
+                        (curso
+                            ? curso.tipo_documento
+                            : tiposDocumento[0]?.valor)
                     "
                 >
                     {{ tipo.etiqueta }}
@@ -94,8 +98,7 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 class="campo-sicop"
                 id="numero_documento"
                 name="numero_documento"
-                :default-value="curso?.numero_documento"
-                required
+                :default-value="curso?.numero_documento ?? undefined"
             />
             <InputError :message="errors.numero_documento" />
         </div>
@@ -126,9 +129,8 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 v-model="codigo"
                 name="codigo_infraccion"
                 :class="claseSelect"
-                required
             >
-                <option value="" disabled>Seleccione el tipo</option>
+                <option value="">Seleccione el tipo</option>
                 <option
                     v-for="opcion in codigosInfraccion"
                     :key="opcion.valor"
@@ -205,7 +207,6 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 name="valor_descuento"
                 placeholder="Pesos que se rebajan"
                 :default-value="descuentoInicial || null"
-                required
             />
             <InputError :message="errors.valor_descuento" />
         </div>
@@ -216,8 +217,7 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 id="celular"
                 name="celular"
                 type="tel"
-                :default-value="curso?.celular"
-                required
+                :default-value="curso?.celular ?? undefined"
             />
             <InputError :message="errors.celular" />
         </div>
@@ -229,8 +229,7 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 class="campo-sicop"
                 id="numero_certificado"
                 name="numero_certificado"
-                :default-value="curso?.numero_certificado"
-                required
+                :default-value="curso?.numero_certificado ?? undefined"
             />
             <InputError :message="errors.numero_certificado" />
         </div>
@@ -242,8 +241,7 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 class="campo-sicop"
                 id="numero_comparendo"
                 name="numero_comparendo"
-                :default-value="curso?.numero_comparendo"
-                required
+                :default-value="curso?.numero_comparendo ?? undefined"
             />
             <InputError :message="errors.numero_comparendo" />
         </div>
@@ -255,8 +253,7 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 class="campo-sicop"
                 id="secretaria_transito"
                 name="secretaria_transito"
-                :default-value="curso?.secretaria_transito"
-                required
+                :default-value="curso?.secretaria_transito ?? undefined"
             />
             <InputError :message="errors.secretaria_transito" />
         </div>
@@ -272,7 +269,6 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 v-model="horaInicio"
                 max="21:59"
                 aria-describedby="hora_fin"
-                required
             />
             <p
                 id="hora_fin"
@@ -320,6 +316,9 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                     :valor-efectivo="curso?.valor_efectivo"
                     :valor-datafono="curso?.valor_datafono"
                     :valor-qr="curso?.valor_qr"
+                    :obligatorio="false"
+                    con-comprobantes
+                    :comprobantes="curso?.comprobantes"
                 />
             </div>
         </fieldset>

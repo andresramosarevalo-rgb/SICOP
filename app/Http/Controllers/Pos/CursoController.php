@@ -12,17 +12,23 @@ use App\Http\Requests\Pos\FiltrarVentasRequest;
 use App\Http\Requests\Pos\StoreCursoRequest;
 use App\Http\Requests\Pos\UpdateCursoRequest;
 use App\Models\CierreCaja;
+use App\Models\ComprobanteCurso;
 use App\Models\Curso;
 use App\Models\ParametroPos;
 use App\Models\PrecioCurso;
 use App\Models\Sede;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class CursoController extends Controller
 {
@@ -79,16 +85,26 @@ class CursoController extends Controller
         abort_unless($sede->es_activa, 403, 'La sede está inactiva.');
 
         $datos = $request->datosParaGuardar();
+        $comprobantes = $this->guardarComprobantes($request->comprobantes());
 
-        DB::transaction(function () use ($sede, $datos, $calcularPagoGestor): void {
-            CierreCaja::exigirDiaAbierto($sede->id, $datos['fecha']);
+        try {
+            DB::transaction(function () use ($sede, $datos, $comprobantes, $calcularPagoGestor): void {
+                CierreCaja::exigirDiaAbierto($sede->id, $datos['fecha']);
 
-            $sede->cursos()->create([...$datos, 'valor_pago_gestor' => $calcularPagoGestor->ejecutar(
-                $sede->id,
-                CodigoInfraccion::from($datos['codigo_infraccion']),
-                Referido::tryFrom((string) ($datos['referido'] ?? '')),
-            )]);
-        });
+                $curso = $sede->cursos()->make([...$datos, 'valor_pago_gestor' => $calcularPagoGestor->ejecutar(
+                    $sede->id,
+                    CodigoInfraccion::tryFrom((string) ($datos['codigo_infraccion'] ?? '')),
+                    Referido::tryFrom((string) ($datos['referido'] ?? '')),
+                )]);
+                $curso->esta_completo = $curso->calcularCompleto(count($comprobantes));
+                $curso->save();
+                $curso->comprobantes()->createMany($comprobantes);
+            });
+        } catch (Throwable $excepcion) {
+            Storage::delete(array_column($comprobantes, 'ruta'));
+
+            throw $excepcion;
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Curso registrado.']);
 
@@ -104,7 +120,12 @@ class CursoController extends Controller
         abort_if(CierreCaja::diaCerrado($curso->sede_id, $curso->fecha), 403, 'El día está cerrado.');
 
         $precios = PrecioCurso::vigentes();
-        $precios[$curso->codigo_infraccion->value][(int) $curso->porcentaje_descuento] = $curso->precio();
+
+        if ($curso->codigo_infraccion !== null) {
+            $precios[$curso->codigo_infraccion->value][(int) $curso->porcentaje_descuento] = $curso->precio();
+        }
+
+        $curso->load('comprobantes');
 
         return Inertia::render('Pos/Cursos/Edit', [
             'curso' => $this->sinPagoGestorParaSedes($request, collect([$curso]))->first(),
@@ -116,25 +137,68 @@ class CursoController extends Controller
     }
 
     /**
-     * Actualiza los datos del curso.
+     * Actualiza los datos del curso. Los comprobantes nuevos reemplazan a los anteriores; si el pago
+     * pasa a efectivo, los anteriores se borran.
      */
     public function update(UpdateCursoRequest $request, Curso $curso, CalcularPagoGestor $calcularPagoGestor): RedirectResponse
     {
-        DB::transaction(function () use ($request, $curso, $calcularPagoGestor): void {
-            CierreCaja::exigirDiaAbierto($curso->sede_id, $curso->fecha, $request->validated('fecha'));
+        $comprobantes = $this->guardarComprobantes($request->comprobantes());
+        $rutasAnteriores = [];
 
-            $curso->fill($request->datosParaGuardar());
+        try {
+            DB::transaction(function () use ($request, $curso, $comprobantes, $calcularPagoGestor, &$rutasAnteriores): void {
+                CierreCaja::exigirDiaAbierto($curso->sede_id, $curso->fecha, $request->validated('fecha'));
 
-            if ($curso->isDirty(['codigo_infraccion', 'referido'])) {
-                $curso->valor_pago_gestor = $calcularPagoGestor->ejecutar($curso->sede_id, $curso->codigo_infraccion, $curso->referido);
-            }
+                $curso->fill($request->datosParaGuardar());
 
-            $curso->save();
-        });
+                if ($curso->isDirty(['codigo_infraccion', 'referido'])) {
+                    $curso->valor_pago_gestor = $calcularPagoGestor->ejecutar($curso->sede_id, $curso->codigo_infraccion, $curso->referido);
+                }
+
+                if ($comprobantes !== [] || in_array($curso->forma_pago, [null, FormaPago::Efectivo], true)) {
+                    $rutasAnteriores = $curso->comprobantes()->pluck('ruta')->all();
+                    $curso->comprobantes()->delete();
+                    $curso->comprobantes()->createMany($comprobantes);
+                }
+
+                $curso->esta_completo = $curso->calcularCompleto($curso->comprobantes()->count());
+                $curso->save();
+            });
+        } catch (Throwable $excepcion) {
+            Storage::delete(array_column($comprobantes, 'ruta'));
+
+            throw $excepcion;
+        }
+
+        Storage::delete($rutasAnteriores);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Curso actualizado.']);
 
         return to_route('pos.sedes.cursos.index', $curso->sede_id);
+    }
+
+    /**
+     * Entrega un comprobante de pago a quien opera la sede del curso.
+     */
+    public function comprobante(ComprobanteCurso $comprobante): StreamedResponse
+    {
+        Gate::authorize('operar-sede', $comprobante->curso->sede);
+
+        return Storage::download($comprobante->ruta, $comprobante->nombre);
+    }
+
+    /**
+     * Guarda los comprobantes en el disco privado.
+     *
+     * @param  list<UploadedFile>  $archivos
+     * @return list<array{ruta: string, nombre: string}>
+     */
+    private function guardarComprobantes(array $archivos): array
+    {
+        return array_map(fn (UploadedFile $archivo) => [
+            'ruta' => $archivo->store('comprobantes-curso') ?: throw new RuntimeException('No se pudo guardar el comprobante.'),
+            'nombre' => $archivo->getClientOriginalName(),
+        ], $archivos);
     }
 
     /**

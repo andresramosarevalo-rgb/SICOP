@@ -46,7 +46,7 @@ test('el resumen suma las ventas del día por medio de pago y el pago a gestores
             ->where('resumen.valor_pago_gestores', '30000.00')
             ->where('resumen.cantidad_cursos', 2)
             ->where('resumen.cantidad_soats', 1)
-            ->where('valorEfectivoEsperado', 850000)
+            ->where('valorEfectivoEsperado', 650000)
             ->where('estaCerrado', false));
 });
 
@@ -79,7 +79,7 @@ test('los gastos restan del efectivo que debe haber en caja', function () {
             ->has('gastos', 1)
             ->where('gastos.0.concepto', 'Papelería')
             ->where('valorGastos', 15000)
-            ->where('valorEfectivoEsperado', 285000));
+            ->where('valorEfectivoEsperado', 85000));
 });
 
 // Issue #76, criterio 3

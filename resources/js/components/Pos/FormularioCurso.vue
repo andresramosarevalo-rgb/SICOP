@@ -30,12 +30,14 @@ const props = defineProps<{
 const cobro = reactive({
     valor: props.curso
         ? valorCurso(
-              props.curso.codigo_infraccion,
+              props.curso.codigo_infraccion ?? '',
               Number(props.curso.porcentaje_descuento),
           )
         : 0,
     descuento: Number(props.curso?.valor_descuento ?? 0),
-    formaPago: props.curso?.forma_pago ?? props.formasPago[0]?.valor ?? '',
+    formaPago: props.curso
+        ? (props.curso.forma_pago ?? '')
+        : (props.formasPago[0]?.valor ?? ''),
 });
 
 const etiquetaFormaPago = computed(

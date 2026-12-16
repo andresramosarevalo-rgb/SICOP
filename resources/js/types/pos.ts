@@ -13,26 +13,33 @@ export type Curso = {
     id: number;
     sede_id: number;
     fecha: string;
-    tipo_documento: string;
-    numero_documento: string;
-    celular: string;
-    numero_certificado: string;
-    numero_comparendo: string;
-    secretaria_transito: string;
-    hora_inicio: string;
-    hora_fin: string;
+    tipo_documento: string | null;
+    numero_documento: string | null;
+    celular: string | null;
+    numero_certificado: string | null;
+    numero_comparendo: string | null;
+    secretaria_transito: string | null;
+    hora_inicio: string | null;
+    hora_fin: string | null;
     referido: string | null;
-    codigo_infraccion: string;
+    codigo_infraccion: string | null;
     valor_curso: string;
     valor_descuento: string;
     valor_fupa: string;
     porcentaje_descuento: string;
     valor_pago_gestor?: string;
-    forma_pago: string;
+    forma_pago: string | null;
     valor_efectivo: string;
     valor_datafono: string;
     valor_qr: string;
+    esta_completo: boolean;
+    comprobantes?: ComprobanteCurso[];
     sede?: Pick<Sede, 'id' | 'nombre' | 'ciudad'>;
+};
+
+export type ComprobanteCurso = {
+    id: number;
+    nombre: string;
 };
 
 export type Soat = {

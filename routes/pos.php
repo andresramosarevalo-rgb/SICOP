@@ -42,6 +42,7 @@ Route::middleware(['auth', 'verified'])
             Route::post('sedes/{sede}/consignaciones', [ConsignacionController::class, 'store'])->name('sedes.consignaciones.store');
             Route::get('consignaciones/{consignacion}/soporte', [ConsignacionController::class, 'soporte'])->name('consignaciones.soporte');
             Route::get('cierre/gastos/{gasto}/soporte', [GastoCajaController::class, 'soporte'])->name('cierre.gastos.soporte');
+            Route::get('cursos/comprobantes/{comprobante}', [CursoController::class, 'comprobante'])->name('cursos.comprobantes.show');
         });
 
         Route::middleware('can:gestionar-sedes')->group(function () {
