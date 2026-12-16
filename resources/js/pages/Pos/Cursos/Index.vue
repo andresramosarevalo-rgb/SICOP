@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { TriangleAlert } from '@lucide/vue';
 import { computed } from 'vue';
 import FiltroVentas from '@/components/Pos/FiltroVentas.vue';
 import ImportarExcel from '@/components/Pos/ImportarExcel.vue';
@@ -148,6 +149,9 @@ defineOptions({
             <table class="min-w-[900px]">
                 <thead>
                     <tr>
+                        <th scope="col">
+                            <span class="sr-only">Estado</span>
+                        </th>
                         <th scope="col">Fecha</th>
                         <th scope="col">Documento</th>
                         <th scope="col">Tipo</th>
@@ -160,6 +164,16 @@ defineOptions({
                 </thead>
                 <tbody>
                     <tr v-for="registro in cursos" :key="registro.id">
+                        <td>
+                            <span
+                                v-if="!registro.esta_completo"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-warning"
+                                ><TriangleAlert
+                                    class="size-3.5"
+                                    aria-hidden="true"
+                                />Falta información</span
+                            >
+                        </td>
                         <td class="whitespace-nowrap">
                             {{ formatearFecha(registro.fecha) }}
                         </td>
@@ -204,15 +218,17 @@ defineOptions({
                                 as-child
                                 class="min-h-10 rounded-[10px] border-line-strong bg-transparent px-4 text-[13px] font-semibold shadow-none hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent"
                             >
-                                <Link :href="pos.cursos.edit(registro.id)"
-                                    >Editar</Link
-                                >
+                                <Link :href="pos.cursos.edit(registro.id)">{{
+                                    registro.esta_completo
+                                        ? 'Editar'
+                                        : 'Continuar'
+                                }}</Link>
                             </Button>
                         </td>
                     </tr>
                     <tr v-if="cursos.length === 0">
                         <td
-                            colspan="8"
+                            colspan="9"
                             class="px-4 py-6 text-center text-muted-foreground"
                         >
                             {{

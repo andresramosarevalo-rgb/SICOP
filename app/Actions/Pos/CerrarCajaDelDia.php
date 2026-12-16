@@ -4,9 +4,11 @@ namespace App\Actions\Pos;
 
 use App\Enums\EstadoCierre;
 use App\Models\CierreCaja;
+use App\Models\Curso;
 use App\Models\Sede;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CerrarCajaDelDia
 {
@@ -15,7 +17,7 @@ class CerrarCajaDelDia
     /**
      * Cierra el día de una sede: calcula el arqueo con las ventas y los gastos del día, congela
      * las cifras y deja constancia de quién cerró. El cierre no pide conteos: el efectivo contado, el datáfono
-     * y el QR quedan iguales a lo que registra el sistema, así que no hay diferencias que justificar.
+     * y el QR quedan iguales a lo que registra el sistema, así que no hay diferencias que justificar. No cierra si algún curso del día tiene información pendiente.
      */
     public function ejecutar(Sede $sede, string $fecha, User $usuario): CierreCaja
     {
@@ -26,6 +28,15 @@ class CerrarCajaDelDia
                 ?? CierreCaja::create(['sede_id' => $sede->id, 'fecha' => $fecha]);
 
             abort_if($cierre->estaCerrado(), 403, 'El día ya está cerrado.');
+
+            $incompletos = Curso::contarIncompletos($sede->id, $fecha);
+
+            if ($incompletos > 0) {
+                throw ValidationException::withMessages(['fecha' => trans_choice(
+                    '{1} Falta completar la información de un curso. Complételo antes de cerrar el día.|[2,*] Falta completar la información de :count cursos. Complételos antes de cerrar el día.',
+                    $incompletos,
+                )]);
+            }
 
             $resumen = $this->resumirCaja->ejecutar($sede, $fecha);
             $gastos = $this->centavos($cierre->gastos()->sum('valor_gasto'));

@@ -81,11 +81,14 @@ class ImportarVentasExcel
 
             foreach ($registros as $datos) {
                 if ($tipo === TipoImportacion::Cursos) {
-                    $sede->cursos()->create([...$datos, 'valor_pago_gestor' => $this->calcularPagoGestor->ejecutar(
+                    $curso = $sede->cursos()->make([...$datos, 'valor_pago_gestor' => $this->calcularPagoGestor->ejecutar(
                         $sede->id,
-                        CodigoInfraccion::from($datos['codigo_infraccion']),
+                        CodigoInfraccion::tryFrom((string) ($datos['codigo_infraccion'] ?? '')),
                         Referido::tryFrom((string) ($datos['referido'] ?? '')),
                     )]);
+                    // El Excel no trae comprobantes: los pagos que no son en efectivo quedan por completar.
+                    $curso->esta_completo = $curso->calcularCompleto(0);
+                    $curso->save();
                 } else {
                     $sede->soats()->create($datos);
                 }

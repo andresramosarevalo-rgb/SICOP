@@ -33,6 +33,7 @@ const props = defineProps<{
     valorDisponibleParaGastos: number;
     cierre: CierreCaja | null;
     yaSeConsigno: boolean;
+    cursosIncompletos: number;
 }>();
 
 defineOptions({
@@ -234,7 +235,11 @@ function cambiarDia(fecha: string | number): void {
             <h2 class="font-heading text-lg leading-[normal] font-bold">
                 Cerrar el día
             </h2>
-            <FormularioArqueo :sede-id="sede.id" :fecha="fecha" />
+            <FormularioArqueo
+                :sede-id="sede.id"
+                :fecha="fecha"
+                :cursos-incompletos="cursosIncompletos"
+            />
         </section>
     </PaginaPos>
 </template>

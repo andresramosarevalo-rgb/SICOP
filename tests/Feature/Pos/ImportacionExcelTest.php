@@ -125,12 +125,12 @@ test('cada fila del Excel se guarda como un SOAT individual y la placa queda nor
 test('si una fila falla no se guarda ninguna y se indica la fila y el motivo', function () {
     importar($this->cajero, $this->sede, TipoImportacion::Cursos, excelDe(TipoImportacion::Cursos, [
         filaCurso(),
-        filaCurso(['celular' => null, 'hora_inicio' => '22:30']),
+        filaCurso(['numero_documento' => '12.345', 'hora_inicio' => '22:30']),
     ]))->assertSessionHasErrors('importacion');
 
     expect(Curso::count())->toBe(0);
     $mensaje = session('errors')->first('importacion');
-    expect($mensaje)->toContain('Fila 3 · Celular')->toContain('Fila 3 · Hora de inicio')->not->toContain('Fila 2');
+    expect($mensaje)->toContain('Fila 3 · Número de documento')->toContain('Fila 3 · Hora de inicio')->not->toContain('Fila 2');
 });
 
 test('una fila de un día cerrado no se importa', function () {

@@ -14,6 +14,7 @@ use App\Models\Sede;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -43,18 +44,20 @@ class StoreCursoRequest extends FormRequest
     {
         return [
             'fecha' => ['required', 'date', 'before_or_equal:today'],
-            'tipo_documento' => ['required', Rule::enum(TipoDocumento::class)],
-            'numero_documento' => ['required', 'alpha_num', 'max:20'],
-            'celular' => ['required', 'string', 'max:20'],
-            'numero_certificado' => ['required', 'string', 'max:50'],
-            'numero_comparendo' => ['required', 'string', 'max:50'],
-            'secretaria_transito' => ['required', 'string', 'max:150'],
-            'hora_inicio' => ['required', 'date_format:H:i', 'before:22:00'],
+            'tipo_documento' => ['nullable', Rule::enum(TipoDocumento::class)],
+            'numero_documento' => ['nullable', 'alpha_num', 'max:20'],
+            'celular' => ['nullable', 'string', 'max:20'],
+            'numero_certificado' => ['nullable', 'string', 'max:50'],
+            'numero_comparendo' => ['nullable', 'string', 'max:50'],
+            'secretaria_transito' => ['nullable', 'string', 'max:150'],
+            'hora_inicio' => ['nullable', 'date_format:H:i', 'before:22:00'],
             'referido' => ['nullable', Rule::enum(Referido::class)],
-            'codigo_infraccion' => ['required', Rule::enum(CodigoInfraccion::class)],
+            'codigo_infraccion' => ['nullable', Rule::enum(CodigoInfraccion::class)],
             'valor_descuento' => ['nullable', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999999'],
             'porcentaje_descuento' => ['required', Rule::in(Curso::PORCENTAJES_DESCUENTO)],
-            ...$this->reglasPago(FormaPago::cases()),
+            ...$this->reglasPago(FormaPago::cases(), obligatorio: false),
+            'comprobantes' => ['nullable', 'array', 'max:'.($this->input('forma_pago') === FormaPago::Mixto->value ? 2 : 1)],
+            'comprobantes.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ];
     }
 
@@ -70,30 +73,39 @@ class StoreCursoRequest extends FormRequest
                 return;
             }
 
-            $precio = $this->buscarPrecio();
+            $valor = 0.0;
 
-            if ($precio === null) {
-                $validator->errors()->add('codigo_infraccion', 'Este tipo de comparendo no tiene valor. Pídalo al súper administrador.');
+            // Sin tipo de comparendo el curso queda pendiente: solo cobra la FUPA mientras tanto.
+            if ($this->filled('codigo_infraccion')) {
+                $precio = $this->buscarPrecio();
 
-                return;
-            }
+                if ($precio === null) {
+                    $validator->errors()->add('codigo_infraccion', 'Este tipo de comparendo no tiene valor. Pídalo al súper administrador.');
 
-            $valor = (float) $precio - (float) $this->input('valor_descuento');
+                    return;
+                }
 
-            if ($valor <= 0) {
-                $validator->errors()->add('valor_descuento', 'El descuento debe ser menor que el valor del curso.');
+                $valor = (float) $precio - (float) $this->input('valor_descuento');
 
-                return;
+                if ($valor <= 0) {
+                    $validator->errors()->add('valor_descuento', 'El descuento debe ser menor que el valor del curso.');
+
+                    return;
+                }
             }
 
             $this->valorCobrado = number_format($valor + (float) $this->buscarFupa(), 2, '.', '');
-            $this->validarSumaMixta($validator, $this->valorCobrado, FormaPago::cases());
+
+            // Con algún valor por medio vacío el mixto queda pendiente; la suma se revisa al llenarlos.
+            if ($this->filled(['valor_efectivo', 'valor_datafono', 'valor_qr'])) {
+                $this->validarSumaMixta($validator, $this->valorCobrado, FormaPago::cases());
+            }
         }];
     }
 
     /**
      * Datos del curso listos para guardar, con el valor que paga el cliente, la hora de fin y los
-     * valores por medio de pago resueltos.
+     * valores por medio de pago resueltos. Los comprobantes se guardan aparte.
      *
      * @return array<string, mixed>
      */
@@ -103,9 +115,24 @@ class StoreCursoRequest extends FormRequest
         $datos['valor_curso'] = $this->valorCobrado;
         $datos['valor_descuento'] ??= 0;
         $datos['valor_fupa'] = $this->buscarFupa();
-        $datos['hora_fin'] = CarbonImmutable::parse($datos['hora_inicio'])->addHours(Curso::DURACION_HORAS)->format('H:i');
+        $datos['hora_fin'] = isset($datos['hora_inicio'])
+            ? CarbonImmutable::parse($datos['hora_inicio'])->addHours(Curso::DURACION_HORAS)->format('H:i')
+            : null;
+        unset($datos['comprobantes']);
 
         return $datos;
+    }
+
+    /**
+     * Comprobantes enviados, si la forma de pago los pide: en efectivo o sin forma no se guardan.
+     *
+     * @return list<UploadedFile>
+     */
+    public function comprobantes(): array
+    {
+        $forma = FormaPago::tryFrom((string) $this->input('forma_pago'));
+
+        return $forma === null || $forma === FormaPago::Efectivo ? [] : array_values($this->file('comprobantes', []));
     }
 
     /**
@@ -141,6 +168,9 @@ class StoreCursoRequest extends FormRequest
             'hora_inicio.before' => 'El curso dura dos horas y debe terminar el mismo día: use una hora anterior a las 22:00.',
             'valor_descuento.gt' => 'El descuento debe ser mayor que cero.',
             'porcentaje_descuento.in' => 'El descuento del comparendo debe ser 25 % o 50 %.',
+            'comprobantes.max' => 'Suba máximo :max comprobantes.',
+            'comprobantes.*.mimes' => 'El comprobante debe ser una imagen JPG o PNG, o un PDF.',
+            'comprobantes.*.max' => 'Cada comprobante debe pesar máximo 5 MB.',
         ];
     }
 }
