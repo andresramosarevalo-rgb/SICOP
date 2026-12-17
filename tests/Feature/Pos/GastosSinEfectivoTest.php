@@ -65,7 +65,7 @@ test('el acumulado sin consignar cubre gastos, y lo ya consignado o gastado no',
     registrarGasto($this->sede, 50000)->assertSessionHasNoErrors();
     registrarGasto($this->sede, 10001)->assertSessionHasErrors('valor_gasto');
 
-    $this->get(route('pos.sedes.cierre.show', $this->sede))
+    $this->get(route('pos.sedes.cursos.index', $this->sede))
         ->assertInertia(fn (Assert $page) => $page->where('valorDisponibleParaGastos', 10000));
 });
 
@@ -76,7 +76,7 @@ test('lo que un gasto tomó del acumulado ya no se puede consignar, ni antes ni 
 
     expect((float) $saldo())->toBe(30000.0);
 
-    $this->post(route('pos.sedes.cierre.store', $this->sede), ['fecha' => today()->toDateString()])->assertSessionHasNoErrors();
+    $this->post(route('pos.sedes.cierre.store', $this->sede), datosCierre(['fecha' => today()->toDateString()]))->assertSessionHasNoErrors();
 
     expect((float) $saldo())->toBe(30000.0);
 });

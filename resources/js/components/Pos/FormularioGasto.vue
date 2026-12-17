@@ -13,6 +13,8 @@ defineProps<{
     fecha: string;
     disponible: number;
 }>();
+
+const emit = defineEmits<{ registrado: [] }>();
 </script>
 
 <template>
@@ -20,6 +22,8 @@ defineProps<{
         v-bind="GastoCajaController.store.form(sedeId)"
         class="grid grid-cols-1 gap-5 rounded-[22px] border bg-card px-7 py-6 sm:grid-cols-2"
         :reset-on-success="true"
+        :options="{ preserveScroll: true }"
+        @success="emit('registrado')"
         v-slot="{ errors, processing }"
     >
         <h3

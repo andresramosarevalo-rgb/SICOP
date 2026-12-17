@@ -65,8 +65,8 @@ test('el usuario de la sede ve el menú de POS y su sede', function () {
 
 // Issue #71, criterio 4
 test('el usuario de la sede solo ve los cursos y SOAT de su sede', function () {
-    Curso::factory()->for($this->sede)->create();
-    Curso::factory()->for($this->otraSede)->create();
+    Curso::factory()->for($this->sede)->create(['fecha' => today()]);
+    Curso::factory()->for($this->otraSede)->create(['fecha' => today()]);
     Soat::factory()->for($this->sede)->count(2)->create();
     Soat::factory()->for($this->otraSede)->create();
 

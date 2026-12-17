@@ -6,6 +6,7 @@ enum Referido: string
 {
     case R5 = 'r5';
     case Gestor = 'gestor';
+    case GoPass = 'gopass';
 
     /**
      * Nombre del referido para mostrar en pantalla.
@@ -15,6 +16,7 @@ enum Referido: string
         return match ($this) {
             self::R5 => 'R5',
             self::Gestor => 'Gestor',
+            self::GoPass => 'GoPass',
         };
     }
 

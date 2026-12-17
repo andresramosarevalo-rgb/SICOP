@@ -1,16 +1,29 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link } from '@inertiajs/vue3';
 import { TriangleAlert } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import CursoController from '@/actions/App/Http/Controllers/Pos/CursoController';
+import FormularioGasto from '@/components/Pos/FormularioGasto.vue';
 import FiltroVentas from '@/components/Pos/FiltroVentas.vue';
 import ImportarExcel from '@/components/Pos/ImportarExcel.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
 import { Button } from '@/components/ui/button';
 import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import {
     etiquetaFormaPago,
     formatearFecha,
     formatearPesos,
+    hoy,
 } from '@/lib/formato';
 import pos from '@/routes/pos';
 import type { Curso, Sede } from '@/types';
@@ -21,7 +34,11 @@ const props = defineProps<{
     hasta: string | null;
     cursos: Curso[];
     resumenHoy: { cantidad: number; valor: number; con_descuento: number };
+    hoyCerrado: boolean;
+    valorDisponibleParaGastos: number;
 }>();
+
+const gastoAbierto = ref(false);
 
 const resumen = computed(() => [
     {
@@ -93,6 +110,31 @@ defineOptions({
                         >Consignaciones</Link
                     >
                 </Button>
+                <Dialog
+                    v-if="props.sede.es_activa && !props.hoyCerrado"
+                    v-model:open="gastoAbierto"
+                >
+                    <DialogTrigger as-child>
+                        <Button variant="outline" :class="claseBotonSecundario"
+                            >Registrar gasto</Button
+                        >
+                    </DialogTrigger>
+                    <DialogContent class="sm:max-w-[640px]">
+                        <DialogHeader>
+                            <DialogTitle>Gasto de hoy</DialogTitle>
+                            <DialogDescription
+                                >Se paga con el efectivo de la caja y se ve en
+                                el cierre del día.</DialogDescription
+                            >
+                        </DialogHeader>
+                        <FormularioGasto
+                            :sede-id="props.sede.id"
+                            :fecha="hoy()"
+                            :disponible="props.valorDisponibleParaGastos"
+                            @registrado="gastoAbierto = false"
+                        />
+                    </DialogContent>
+                </Dialog>
                 <Button
                     variant="outline"
                     as-child
@@ -145,7 +187,10 @@ defineOptions({
             :hasta="hasta"
         />
 
-        <PanelTabla titulo="Cursos registrados" :indice="5">
+        <PanelTabla
+            :titulo="desde || hasta ? 'Cursos registrados' : 'Cursos de hoy'"
+            :indice="5"
+        >
             <table class="min-w-[900px]">
                 <thead>
                     <tr>
@@ -212,7 +257,7 @@ defineOptions({
                             >
                             <template v-else>—</template>
                         </td>
-                        <td>
+                        <td class="flex flex-wrap gap-2">
                             <Button
                                 variant="outline"
                                 as-child
@@ -224,6 +269,53 @@ defineOptions({
                                         : 'Continuar'
                                 }}</Link>
                             </Button>
+                            <Dialog v-if="props.sede.es_activa">
+                                <DialogTrigger as-child>
+                                    <Button
+                                        variant="outline"
+                                        class="min-h-10 rounded-[10px] border-line-strong bg-transparent px-4 text-[13px] font-semibold text-danger shadow-none hover:bg-transparent hover:text-danger dark:bg-transparent dark:hover:bg-transparent"
+                                        >Eliminar</Button
+                                    >
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <Form
+                                        v-bind="
+                                            CursoController.destroy.form(
+                                                registro.id,
+                                            )
+                                        "
+                                        :options="{ preserveScroll: true }"
+                                        class="space-y-6"
+                                        v-slot="{ processing }"
+                                    >
+                                        <DialogHeader>
+                                            <DialogTitle
+                                                >¿Eliminar este
+                                                curso?</DialogTitle
+                                            >
+                                            <DialogDescription
+                                                >Se borra con sus comprobantes y
+                                                deja de contar en el cierre de
+                                                caja. No se puede
+                                                deshacer.</DialogDescription
+                                            >
+                                        </DialogHeader>
+                                        <DialogFooter class="gap-2">
+                                            <DialogClose as-child>
+                                                <Button variant="secondary"
+                                                    >Cancelar</Button
+                                                >
+                                            </DialogClose>
+                                            <Button
+                                                type="submit"
+                                                variant="destructive"
+                                                :disabled="processing"
+                                                >Eliminar curso</Button
+                                            >
+                                        </DialogFooter>
+                                    </Form>
+                                </DialogContent>
+                            </Dialog>
                         </td>
                     </tr>
                     <tr v-if="cursos.length === 0">
@@ -234,7 +326,7 @@ defineOptions({
                             {{
                                 desde || hasta
                                     ? 'No hay registros en el rango elegido.'
-                                    : 'Esta sede aún no ha registrado cursos.'
+                                    : 'Hoy no se han registrado cursos.'
                             }}
                         </td>
                     </tr>

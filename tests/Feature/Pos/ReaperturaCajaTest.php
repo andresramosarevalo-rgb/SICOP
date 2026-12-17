@@ -79,7 +79,7 @@ test('después de reabrir el día se puede cerrar de nuevo con las cifras correg
     $this->actingAs($this->gerente)->post(route('pos.sedes.cierre.reabrir', $this->sede), ['fecha' => today()->toDateString()]);
 
     $this->actingAs($this->usuarioSede)
-        ->post(route('pos.sedes.cierre.store', $this->sede), ['fecha' => today()->toDateString()])
+        ->post(route('pos.sedes.cierre.store', $this->sede), datosCierre(['fecha' => today()->toDateString()]))
         ->assertSessionHasNoErrors();
 
     expect(CierreCaja::first())

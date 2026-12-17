@@ -35,6 +35,17 @@ const valorCurso = computed(
     () => props.precios[codigo.value]?.[porcentaje.value],
 );
 
+const referido = ref<string>(props.curso?.referido ?? '');
+
+/**
+ * GoPass rebaja el 5 % del valor del curso y reemplaza el descuento manual; el servidor lo recalcula.
+ */
+const esGoPass = computed(() => referido.value === 'gopass');
+
+const descuentoGoPass = computed(() =>
+    valorCurso.value ? Math.round(Number(valorCurso.value) * 5) / 100 : null,
+);
+
 const horaInicio = ref(props.curso?.hora_inicio?.slice(0, 5) ?? '');
 
 /**
@@ -186,7 +197,23 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 }}
             </p>
         </div>
-        <div class="flex flex-col gap-2">
+        <div v-if="esGoPass" class="flex flex-col gap-2">
+            <Label for="descuento_gopass" :class="claseEtiqueta"
+                >Descuento GoPass (5 %)</Label
+            >
+            <Input
+                class="campo-sicop"
+                id="descuento_gopass"
+                :model-value="
+                    descuentoGoPass === null
+                        ? ''
+                        : formatearPesos(descuentoGoPass)
+                "
+                placeholder="Según el valor del curso"
+                readonly
+            />
+        </div>
+        <div v-if="!esGoPass" class="flex flex-col gap-2">
             <Label for="con_descuento" :class="claseEtiqueta">Descuento</Label>
             <select
                 id="con_descuento"
@@ -197,7 +224,7 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 <option :value="true">Con descuento</option>
             </select>
         </div>
-        <div v-if="conDescuento" class="flex flex-col gap-2">
+        <div v-if="conDescuento && !esGoPass" class="flex flex-col gap-2">
             <Label for="valor_descuento" :class="claseEtiqueta"
                 >Valor del descuento</Label
             >
@@ -285,17 +312,19 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
         </div>
         <div class="flex flex-col gap-2">
             <Label for="referido" :class="claseEtiqueta">Referido</Label>
-            <select id="referido" name="referido" :class="claseSelect">
-                <option value="" :selected="!curso?.referido">
-                    Sin referido
-                </option>
+            <select
+                id="referido"
+                v-model="referido"
+                name="referido"
+                :class="claseSelect"
+            >
+                <option value="">Sin referido</option>
                 <option
-                    v-for="referido in referidos"
-                    :key="referido.valor"
-                    :value="referido.valor"
-                    :selected="referido.valor === curso?.referido"
+                    v-for="opcion in referidos"
+                    :key="opcion.valor"
+                    :value="opcion.valor"
                 >
-                    {{ referido.etiqueta }}
+                    {{ opcion.etiqueta }}
                 </option>
             </select>
             <InputError :message="errors.referido" />

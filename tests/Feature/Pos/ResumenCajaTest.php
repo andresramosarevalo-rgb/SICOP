@@ -70,8 +70,9 @@ test('los gastos restan del efectivo que debe haber en caja', function () {
     Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_efectivo' => 100000, 'valor_pago_gestor' => 0]);
 
     $this->actingAs($this->gerente)
+        ->from(route('pos.sedes.cursos.index', $this->sede))
         ->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto(['valor_gasto' => '15000']))
-        ->assertRedirect(route('pos.sedes.cierre.show', ['sede' => $this->sede, 'fecha' => today()->toDateString()]));
+        ->assertRedirect(route('pos.sedes.cursos.index', $this->sede));
 
     $this->actingAs($this->gerente)
         ->get(route('pos.sedes.cierre.show', $this->sede))

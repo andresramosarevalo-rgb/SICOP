@@ -68,7 +68,13 @@ export type FilaTarifaGestor = {
 export type FilaValorSede = Pick<
     Sede,
     'id' | 'nombre' | 'ciudad' | 'valor_base_caja' | 'cobra_fupa'
->;
+> & { fupas_disponibles: number };
+
+export type ResumenFupa = {
+    al_iniciar: number;
+    cursos_del_dia: number;
+    quedan: number;
+};
 
 export type FilaPrecioCurso = {
     codigo: string;
@@ -97,6 +103,8 @@ export type GastoCaja = {
 };
 
 export type CierreCaja = {
+    id: number;
+    nombre_pantallazo_fupa: string | null;
     valor_efectivo_esperado: string;
     valor_efectivo_contado: string;
     valor_diferencia_efectivo: string;

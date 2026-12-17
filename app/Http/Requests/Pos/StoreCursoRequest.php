@@ -28,6 +28,11 @@ class StoreCursoRequest extends FormRequest
     private string $valorCobrado;
 
     /**
+     * Descuento resuelto al validar cuando no lo escribe el cajero: el de GoPass.
+     */
+    private ?string $descuentoAutomatico = null;
+
+    /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
@@ -74,6 +79,11 @@ class StoreCursoRequest extends FormRequest
             }
 
             $valor = 0.0;
+            $esGoPass = $this->input('referido') === Referido::GoPass->value;
+
+            if ($esGoPass) {
+                $this->descuentoAutomatico = '0.00';
+            }
 
             // Sin tipo de comparendo el curso queda pendiente: solo cobra la FUPA mientras tanto.
             if ($this->filled('codigo_infraccion')) {
@@ -85,7 +95,12 @@ class StoreCursoRequest extends FormRequest
                     return;
                 }
 
-                $valor = (float) $precio - (float) $this->input('valor_descuento');
+                // GoPass reemplaza el descuento manual por un porcentaje fijo del valor del curso.
+                if ($esGoPass) {
+                    $this->descuentoAutomatico = number_format(round((float) $precio * Curso::PORCENTAJE_DESCUENTO_GOPASS / 100, 2), 2, '.', '');
+                }
+
+                $valor = (float) $precio - (float) ($this->descuentoAutomatico ?? $this->input('valor_descuento'));
 
                 if ($valor <= 0) {
                     $validator->errors()->add('valor_descuento', 'El descuento debe ser menor que el valor del curso.');
@@ -113,7 +128,7 @@ class StoreCursoRequest extends FormRequest
     {
         $datos = $this->datosConPago($this->valorCobrado, FormaPago::cases());
         $datos['valor_curso'] = $this->valorCobrado;
-        $datos['valor_descuento'] ??= 0;
+        $datos['valor_descuento'] = $this->descuentoAutomatico ?? $datos['valor_descuento'] ?? 0;
         $datos['valor_fupa'] = $this->buscarFupa();
         $datos['hora_fin'] = isset($datos['hora_inicio'])
             ? CarbonImmutable::parse($datos['hora_inicio'])->addHours(Curso::DURACION_HORAS)->format('H:i')

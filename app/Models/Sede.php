@@ -21,11 +21,13 @@ use Illuminate\Support\Carbon;
  * @property string $direccion
  * @property string $valor_base_caja
  * @property bool $cobra_fupa Si a sus cursos se les suma la FUPA.
+ * @property int $fupas_cargadas FUPAs que el súper administrador ha cargado a la sede.
+ * @property Carbon|null $fupas_desde Primera carga de FUPAs; los cursos anteriores no las gastan.
  * @property bool $es_activa
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['nombre', 'ciudad', 'direccion', 'valor_base_caja', 'cobra_fupa', 'es_activa'])]
+#[Fillable(['nombre', 'ciudad', 'direccion', 'valor_base_caja', 'cobra_fupa', 'fupas_cargadas', 'fupas_desde', 'es_activa'])]
 class Sede extends Model
 {
     /** @use HasFactory<SedeFactory> */
@@ -105,6 +107,19 @@ class Sede extends Model
     }
 
     /**
+     * FUPAs que le quedan a la sede: las cargadas menos un curso por cada uno registrado desde la
+     * primera carga. Un curso eliminado devuelve la suya. Puede ser negativo si faltó cargar.
+     */
+    public function fupasDisponibles(): int
+    {
+        if ($this->fupas_desde === null) {
+            return $this->fupas_cargadas;
+        }
+
+        return $this->fupas_cargadas - $this->cursos()->where('created_at', '>=', $this->fupas_desde)->count();
+    }
+
+    /**
      * Cómo se presenta el registro en el historial de auditoría.
      *
      * @return array{modulo: string, etiqueta: string, descripcion: string, sede_id?: int|null}
@@ -129,6 +144,8 @@ class Sede extends Model
         return [
             'valor_base_caja' => 'decimal:2',
             'cobra_fupa' => 'boolean',
+            'fupas_cargadas' => 'integer',
+            'fupas_desde' => 'datetime',
             'es_activa' => 'boolean',
         ];
     }

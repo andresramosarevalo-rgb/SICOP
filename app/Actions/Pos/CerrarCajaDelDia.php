@@ -18,10 +18,13 @@ class CerrarCajaDelDia
      * Cierra el día de una sede: calcula el arqueo con las ventas y los gastos del día, congela
      * las cifras y deja constancia de quién cerró. El cierre no pide conteos: el efectivo contado, el datáfono
      * y el QR quedan iguales a lo que registra el sistema, así que no hay diferencias que justificar. No cierra si algún curso del día tiene información pendiente.
+     * Guarda las FUPAs que quedan para el día siguiente con el pantallazo que las respalda.
+     *
+     * @param  array{ruta: string, nombre: string}  $pantallazoFupa
      */
-    public function ejecutar(Sede $sede, string $fecha, User $usuario): CierreCaja
+    public function ejecutar(Sede $sede, string $fecha, User $usuario, array $pantallazoFupa): CierreCaja
     {
-        return DB::transaction(function () use ($sede, $fecha, $usuario): CierreCaja {
+        return DB::transaction(function () use ($sede, $fecha, $usuario, $pantallazoFupa): CierreCaja {
             Sede::query()->whereKey($sede->id)->lockForUpdate()->first();
 
             $cierre = CierreCaja::query()->where('sede_id', $sede->id)->whereDate('fecha', $fecha)->lockForUpdate()->first()
@@ -63,6 +66,9 @@ class CerrarCajaDelDia
                 'valor_reportado_qr' => $this->pesos($reportadoQr),
                 'valor_diferencia_qr' => '0.00',
                 'valor_a_consignar' => $this->pesos($contado - $base),
+                'fupas_restantes' => $sede->fupasDisponibles(),
+                'ruta_pantallazo_fupa' => $pantallazoFupa['ruta'],
+                'nombre_pantallazo_fupa' => $pantallazoFupa['nombre'],
                 'cerrado_por' => $usuario->id,
                 'cerrado_en' => now(),
             ]);

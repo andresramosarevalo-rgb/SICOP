@@ -4,6 +4,8 @@ import { TriangleAlert } from '@lucide/vue';
 import CierreCajaController from '@/actions/App/Http/Controllers/Pos/CierreCajaController';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import pos from '@/routes/pos';
 
 defineProps<{
@@ -46,6 +48,22 @@ defineProps<{
         v-slot="{ errors, processing }"
     >
         <input type="hidden" name="fecha" :value="fecha" />
+        <div class="flex min-w-[260px] basis-full flex-col gap-2">
+            <Label
+                for="pantallazo_fupa"
+                class="text-sm leading-[normal] font-semibold"
+                >Pantallazo de las FUPAs (JPG, PNG o PDF)</Label
+            >
+            <Input
+                id="pantallazo_fupa"
+                name="pantallazo_fupa"
+                type="file"
+                accept=".jpg,.jpeg,.png,.pdf"
+                class="campo-sicop max-w-[420px] pt-3"
+                required
+            />
+            <InputError :message="errors.pantallazo_fupa" />
+        </div>
         <Button
             :disabled="processing || cursosIncompletos > 0"
             class="boton-plano h-12 rounded-full px-[26px] text-[15px] font-bold hover:bg-primary"

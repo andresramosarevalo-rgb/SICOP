@@ -26,12 +26,12 @@ test('de noche el cierre y los consolidados abren en el día de Colombia', funct
 ]);
 
 test('de noche no se puede cerrar el día siguiente', function () {
-    $this->post(route('pos.sedes.cierre.store', $this->sede), ['fecha' => '2026-12-13'])
+    $this->post(route('pos.sedes.cierre.store', $this->sede), datosCierre(['fecha' => '2026-12-13']))
         ->assertSessionHasErrors(['fecha' => 'La fecha no puede ser futura.']);
 });
 
 test('la hora del cierre se guarda en hora de Colombia', function () {
-    $this->post(route('pos.sedes.cierre.store', $this->sede), ['fecha' => '2026-12-12'])->assertSessionHasNoErrors();
+    $this->post(route('pos.sedes.cierre.store', $this->sede), datosCierre(['fecha' => '2026-12-12']))->assertSessionHasNoErrors();
 
     expect(DB::table('cierres_caja')->value('cerrado_en'))->toBe('2026-12-12 20:30:00')
         ->and(DB::selectOne('show timezone')->TimeZone)->toBe('America/Bogota');

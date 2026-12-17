@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Pos;
 
-use App\Actions\Pos\CalcularSaldoConsignacion;
 use App\Actions\Pos\CerrarCajaDelDia;
 use App\Actions\Pos\ReabrirCajaDelDia;
 use App\Actions\Pos\ResumirCajaDelDia;
@@ -14,15 +13,20 @@ use App\Models\CierreCaja;
 use App\Models\Curso;
 use App\Models\Sede;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class CierreCajaController extends Controller
 {
     /**
      * Muestra el resumen de caja de la sede en un día; sin fecha, el de hoy.
      */
-    public function show(ConsultarCierreRequest $request, Sede $sede, ResumirCajaDelDia $resumirCaja, ReabrirCajaDelDia $reabrirCaja, CalcularSaldoConsignacion $calcularSaldo): Response
+    public function show(ConsultarCierreRequest $request, Sede $sede, ResumirCajaDelDia $resumirCaja, ReabrirCajaDelDia $reabrirCaja): Response
     {
         $fecha = $request->validated('fecha') ?? today()->toDateString();
 
@@ -36,6 +40,9 @@ class CierreCajaController extends Controller
             $valorGastos = (float) $cierre->valor_gastos;
         }
 
+        $cursosDelDia = $sede->cursos()->whereDate('fecha', $fecha)->count();
+        $fupasQuedan = $cierre?->estaCerrado() ? (int) $cierre->fupas_restantes : $sede->fupasDisponibles();
+
         return Inertia::render('Pos/Cierre/Show', [
             'sede' => $sede,
             'fecha' => $fecha,
@@ -44,7 +51,11 @@ class CierreCajaController extends Controller
             'valorGastos' => $valorGastos,
             'valorEfectivoEsperado' => (float) $resumen['valor_efectivo_ventas'] - (float) $resumen['valor_pago_gestores'] - $valorGastos,
             'estaCerrado' => $cierre?->estaCerrado() ?? false,
-            'valorDisponibleParaGastos' => $cierre?->estaCerrado() ? 0 : max(0.0, $calcularSaldo->disponibleParaGastos($sede, $fecha)),
+            'fupa' => [
+                'al_iniciar' => $fupasQuedan + $cursosDelDia,
+                'cursos_del_dia' => $cursosDelDia,
+                'quedan' => $fupasQuedan,
+            ],
             'cierre' => $cierre?->estaCerrado() ? $cierre->load('cerradoPor:id,name') : null,
             'cursosIncompletos' => $cierre?->estaCerrado() ? 0 : Curso::contarIncompletos($sede->id, $fecha),
             'yaSeConsigno' => $cierre?->estaCerrado() ? $reabrirCaja->yaSeConsigno($cierre) : false,
@@ -52,19 +63,42 @@ class CierreCajaController extends Controller
     }
 
     /**
-     * Cierra la caja del día con el arqueo de la sede.
+     * Cierra la caja del día con el arqueo de la sede y el pantallazo de las FUPAs, que queda en el
+     * disco privado.
      */
     public function store(CerrarCajaRequest $request, Sede $sede, CerrarCajaDelDia $cerrarCaja): RedirectResponse
     {
         abort_unless($sede->es_activa, 403, 'La sede está inactiva.');
 
         $fecha = $request->string('fecha')->toString();
+        $archivo = $request->file('pantallazo_fupa');
+        $pantallazo = [
+            'ruta' => $archivo->store('pantallazos-fupa') ?: throw new RuntimeException('No se pudo guardar el pantallazo.'),
+            'nombre' => $archivo->getClientOriginalName(),
+        ];
 
-        $cerrarCaja->ejecutar($sede, $fecha, $request->user());
+        try {
+            $cerrarCaja->ejecutar($sede, $fecha, $request->user(), $pantallazo);
+        } catch (Throwable $excepcion) {
+            Storage::delete($pantallazo['ruta']);
+
+            throw $excepcion;
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Día cerrado.']);
 
         return to_route('pos.sedes.cierre.show', ['sede' => $sede, 'fecha' => $fecha]);
+    }
+
+    /**
+     * Entrega el pantallazo de las FUPAs del cierre a quien opera la sede.
+     */
+    public function pantallazoFupa(CierreCaja $cierre): StreamedResponse
+    {
+        Gate::authorize('operar-sede', $cierre->sede);
+        abort_if($cierre->ruta_pantallazo_fupa === null, 404);
+
+        return Storage::download($cierre->ruta_pantallazo_fupa, $cierre->nombre_pantallazo_fupa);
     }
 
     /**

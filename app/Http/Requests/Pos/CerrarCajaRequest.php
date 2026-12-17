@@ -24,6 +24,7 @@ class CerrarCajaRequest extends FormRequest
     {
         return [
             'fecha' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'pantallazo_fupa' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ];
     }
 
@@ -37,6 +38,9 @@ class CerrarCajaRequest extends FormRequest
         return [
             'required' => 'Este campo es obligatorio.',
             'fecha.before_or_equal' => 'La fecha no puede ser futura.',
+            'pantallazo_fupa.required' => 'Adjunte el pantallazo de las FUPAs.',
+            'pantallazo_fupa.mimes' => 'El pantallazo debe ser una imagen JPG o PNG, o un PDF.',
+            'pantallazo_fupa.max' => 'El pantallazo debe pesar máximo 5 MB.',
         ];
     }
 }

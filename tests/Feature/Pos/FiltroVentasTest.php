@@ -78,9 +78,10 @@ test('el cajero filtra el listado de su sede y las cifras de hoy no cambian con 
     registrarVentasDelRango($modelo, $this->sedeA, $this->sedeB);
     $modelo::factory()->for($this->sedeA)->create(['fecha' => '2026-10-20']);
 
+    // Sin filtro, los cursos abren en los de hoy; los SOAT, en todos.
     $this->actingAs($this->cajeroA)
         ->get(route("pos.sedes.{$recurso}.index", $this->sedeA))
-        ->assertInertia(fn (Assert $page) => $page->has($recurso, 5)->where('resumenHoy.cantidad', 1));
+        ->assertInertia(fn (Assert $page) => $page->has($recurso, $recurso === 'cursos' ? 1 : 5)->where('resumenHoy.cantidad', 1));
 
     $this->get(route("pos.sedes.{$recurso}.index", ['sede' => $this->sedeA, 'desde' => '2026-10-10', 'hasta' => '2026-10-11']))
         ->assertInertia(fn (Assert $page) => $page->has($recurso, 2)->where('resumenHoy.cantidad', 1));
