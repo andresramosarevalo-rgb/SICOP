@@ -64,7 +64,11 @@ function alEscribir(evento: Event): void {
             String(datos.get('codigo_infraccion') ?? ''),
             Number(datos.get('porcentaje_descuento')),
         );
-        cobro.descuento = Number(datos.get('valor_descuento')) || 0;
+        // GoPass reemplaza el descuento manual por el 5 % del valor del curso.
+        cobro.descuento =
+            datos.get('referido') === 'gopass'
+                ? Math.round(cobro.valor * 5) / 100
+                : Number(datos.get('valor_descuento')) || 0;
         cobro.formaPago = String(datos.get('forma_pago') ?? '');
     });
 }

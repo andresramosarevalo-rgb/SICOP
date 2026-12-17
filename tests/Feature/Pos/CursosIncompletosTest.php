@@ -92,7 +92,7 @@ test('al pasar el pago a efectivo se borran los comprobantes', function () {
 });
 
 test('el listado indica qué cursos tienen información pendiente', function () {
-    Curso::factory()->for($this->sede)->create(['esta_completo' => false]);
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'esta_completo' => false]);
 
     $this->actingAs($this->gerente)
         ->get(route('pos.sedes.cursos.index', $this->sede))
@@ -107,7 +107,7 @@ test('no se cierra la caja mientras un curso del día esté incompleto', functio
         ->assertInertia(fn (Assert $page) => $page->where('cursosIncompletos', 1));
 
     $this->actingAs($this->gerente)
-        ->post(route('pos.sedes.cierre.store', $this->sede), ['fecha' => today()->toDateString()])
+        ->post(route('pos.sedes.cierre.store', $this->sede), datosCierre(['fecha' => today()->toDateString()]))
         ->assertSessionHasErrors(['fecha' => 'Falta completar la información de un curso. Complételo antes de cerrar el día.']);
 
     expect($this->sede->cierresCaja()->where('estado', 'cerrado')->exists())->toBeFalse();

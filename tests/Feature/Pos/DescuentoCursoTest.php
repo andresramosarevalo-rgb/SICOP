@@ -23,7 +23,7 @@ test('el descuento se resta del precio y la caja y lo consignable cuentan lo que
         ->valor_descuento->toBe('10000.00')
         ->valor_efectivo->toBe('71600.00');
 
-    $this->post(route('pos.sedes.cierre.store', $this->sede), ['fecha' => today()->toDateString()])->assertSessionHasNoErrors();
+    $this->post(route('pos.sedes.cierre.store', $this->sede), datosCierre(['fecha' => today()->toDateString()]))->assertSessionHasNoErrors();
 
     expect(CierreCaja::sole()->valor_a_consignar)->toBe('71600.00');
     $this->get(route('pos.consignaciones.index'))
@@ -69,4 +69,21 @@ test('al editar se puede quitar el descuento y se vuelve al precio original aunq
 
     $this->put(route('pos.cursos.update', $curso), datosCurso())->assertSessionHasNoErrors();
     expect($curso->fresh())->valor_curso->toBe('81600.00')->valor_descuento->toBe('0.00');
+});
+
+test('GoPass rebaja el 5 % del valor del curso y reemplaza el descuento manual', function () {
+    $this->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['referido' => 'gopass', 'valor_descuento' => '30000']))
+        ->assertSessionHasNoErrors();
+
+    expect(Curso::sole())
+        ->valor_descuento->toBe('4080.00')
+        ->valor_curso->toBe('77520.00')
+        ->valor_pago_gestor->toBe('0.00');
+});
+
+test('GoPass sin tipo de comparendo aún no rebaja nada', function () {
+    $this->post(route('pos.sedes.cursos.store', $this->sede), datosCurso(['referido' => 'gopass', 'codigo_infraccion' => null]))
+        ->assertSessionHasNoErrors();
+
+    expect(Curso::sole())->valor_descuento->toBe('0.00')->valor_curso->toBe('0.00');
 });

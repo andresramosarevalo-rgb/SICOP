@@ -84,7 +84,7 @@ class ValorController extends Controller
     }
 
     /**
-     * Valor de la FUPA y, por sede, su base de caja y si cobra la FUPA.
+     * Valor de la FUPA y, por sede, su base de caja, si cobra la FUPA y cuántas FUPAs le quedan.
      *
      * @return array<string, mixed>
      */
@@ -92,7 +92,10 @@ class ValorController extends Controller
     {
         return [
             'valorFupa' => ParametroPos::vigentes()->valor_fupa,
-            'filas' => Sede::query()->orderBy('nombre')->get(['id', 'nombre', 'ciudad', 'valor_base_caja', 'cobra_fupa']),
+            'filas' => Sede::query()->orderBy('nombre')->get()->map(fn (Sede $sede) => [
+                ...$sede->only(['id', 'nombre', 'ciudad', 'valor_base_caja', 'cobra_fupa']),
+                'fupas_disponibles' => $sede->fupasDisponibles(),
+            ]),
         ];
     }
 }

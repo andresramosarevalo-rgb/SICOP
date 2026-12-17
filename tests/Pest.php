@@ -6,6 +6,7 @@ use App\Enums\TipoContrato;
 use App\Models\PrecioCurso;
 use App\Models\Sede;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 /*
@@ -134,6 +135,21 @@ function datosCurso(array $sobrescribir = []): array
         'codigo_infraccion' => 'C',
         'porcentaje_descuento' => 50,
         'forma_pago' => 'efectivo',
+        ...$sobrescribir,
+    ];
+}
+
+/**
+ * Datos para cerrar la caja de hoy, con el pantallazo de las FUPAs que se exige.
+ *
+ * @param  array<string, mixed>  $sobrescribir
+ * @return array<string, mixed>
+ */
+function datosCierre(array $sobrescribir = []): array
+{
+    return [
+        'fecha' => today()->toDateString(),
+        'pantallazo_fupa' => UploadedFile::fake()->image('fupas.png'),
         ...$sobrescribir,
     ];
 }

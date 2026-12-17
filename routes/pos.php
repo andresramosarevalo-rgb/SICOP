@@ -28,7 +28,7 @@ Route::middleware(['auth', 'verified'])
         Route::middleware('can:usar-pos')->group(function () {
             Route::get('/', InicioController::class)->name('inicio.index');
 
-            Route::resource('sedes.cursos', CursoController::class)->except(['show', 'destroy'])->shallow();
+            Route::resource('sedes.cursos', CursoController::class)->except(['show'])->shallow();
             Route::resource('sedes.soats', SoatController::class)->except(['show', 'destroy'])->shallow();
 
             Route::get('sedes/{sede}/importar/{tipo}/plantilla', [ImportacionExcelController::class, 'plantilla'])->name('sedes.importacion.plantilla');
@@ -41,6 +41,7 @@ Route::middleware(['auth', 'verified'])
             Route::get('consignaciones', SaldoConsignacionController::class)->name('consignaciones.index');
             Route::post('sedes/{sede}/consignaciones', [ConsignacionController::class, 'store'])->name('sedes.consignaciones.store');
             Route::get('consignaciones/{consignacion}/soporte', [ConsignacionController::class, 'soporte'])->name('consignaciones.soporte');
+            Route::get('cierres/{cierre}/pantallazo-fupa', [CierreCajaController::class, 'pantallazoFupa'])->name('cierres.pantallazo-fupa');
             Route::get('cierre/gastos/{gasto}/soporte', [GastoCajaController::class, 'soporte'])->name('cierre.gastos.soporte');
             Route::get('cursos/comprobantes/{comprobante}', [CursoController::class, 'comprobante'])->name('cursos.comprobantes.show');
         });
@@ -49,6 +50,7 @@ Route::middleware(['auth', 'verified'])
             Route::resource('sedes', SedeController::class)->except(['show', 'destroy']);
             Route::resource('precios', PrecioCursoController::class)->only(['store']);
             Route::post('valores/sedes', [ValorSedeController::class, 'store'])->name('valores.sedes.store');
+            Route::post('sedes/{sede}/fupas', [ValorSedeController::class, 'agregarFupas'])->name('sedes.fupas.store');
         });
 
         Route::middleware('can:gestionar-pos')->group(function () {
