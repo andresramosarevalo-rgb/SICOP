@@ -56,7 +56,7 @@ test('al cerrar el día pendiente el aviso desaparece', function () {
     Curso::factory()->for($this->sede)->create(['fecha' => '2026-12-11']);
 
     $this->actingAs($this->cajero)
-        ->post(route('pos.sedes.cierre.store', $this->sede), ['fecha' => '2026-12-11'])
+        ->post(route('pos.sedes.cierre.store', $this->sede), datosCierre(['fecha' => '2026-12-11']))
         ->assertSessionHasNoErrors();
 
     assertDiasSinCerrar($this->cajero, []);

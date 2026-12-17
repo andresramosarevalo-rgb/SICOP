@@ -27,7 +27,7 @@ test('la sede que cobra FUPA la suma al curso y la caja la cuenta, aunque se env
         ->valor_fupa->toBe('20000.00')
         ->valor_efectivo->toBe('100000.00');
 
-    $this->post(route('pos.sedes.cierre.store', $this->sede), ['fecha' => today()->toDateString()])->assertSessionHasNoErrors();
+    $this->post(route('pos.sedes.cierre.store', $this->sede), datosCierre(['fecha' => today()->toDateString()]))->assertSessionHasNoErrors();
 
     expect(CierreCaja::sole()->valor_a_consignar)->toBe('100000.00');
 });

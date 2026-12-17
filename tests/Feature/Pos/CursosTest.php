@@ -4,10 +4,13 @@ use App\Enums\FormaPago;
 use App\Enums\Referido;
 use App\Enums\Rol;
 use App\Enums\TipoDocumento;
+use App\Models\CierreCaja;
 use App\Models\Curso;
 use App\Models\Sede;
 use App\Models\TarifaGestor;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -38,8 +41,8 @@ test('la sede registra un curso y este aparece en su listado', function () {
 
 // Issue #69, criterio 5
 test('el listado de una sede no muestra los cursos de otra', function () {
-    Curso::factory()->create();
-    Curso::factory()->for($this->sede)->create();
+    Curso::factory()->create(['fecha' => today()]);
+    Curso::factory()->for($this->sede)->create(['fecha' => today()]);
 
     $this->actingAs($this->gerente)
         ->get(route('pos.sedes.cursos.index', $this->sede))
@@ -341,7 +344,7 @@ test('al editar otros datos el pago al gestor ya calculado no cambia aunque la t
 
 // Issue #75, criterio 6
 test('el usuario de la sede no recibe el pago al gestor y el gerente sí', function () {
-    $curso = Curso::factory()->for($this->sede)->create(['referido' => 'gestor', 'valor_pago_gestor' => 20000]);
+    $curso = Curso::factory()->for($this->sede)->create(['fecha' => today(), 'referido' => 'gestor', 'valor_pago_gestor' => 20000]);
     $usuarioSede = User::factory()->paraSede($this->sede)->create();
 
     $this->actingAs($usuarioSede)
@@ -359,7 +362,7 @@ test('el usuario de la sede no recibe el pago al gestor y el gerente sí', funct
 
 // Issue #74, criterio 5
 test('el listado de cursos muestra la forma de pago de cada registro', function () {
-    Curso::factory()->for($this->sede)->create(['forma_pago' => 'qr', 'valor_efectivo' => 0, 'valor_qr' => 350000]);
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'forma_pago' => 'qr', 'valor_efectivo' => 0, 'valor_qr' => 350000]);
 
     $this->actingAs($this->gerente)
         ->get(route('pos.sedes.cursos.index', $this->sede))
@@ -368,12 +371,12 @@ test('el listado de cursos muestra la forma de pago de cada registro', function 
             ->where('cursos.0.valor_qr', '350000.00'));
 });
 
-test('el listado muestra los cursos de la sede, los más recientes primero', function () {
+test('el listado filtrado muestra los cursos de la sede, los más recientes primero', function () {
     Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-14', 'numero_documento' => '111', 'valor_curso' => 350000, 'porcentaje_descuento' => 50]);
     Curso::factory()->for($this->sede)->create(['fecha' => '2026-10-15', 'numero_documento' => '222']);
 
     $this->actingAs($this->gerente)
-        ->get(route('pos.sedes.cursos.index', $this->sede))
+        ->get(route('pos.sedes.cursos.index', ['sede' => $this->sede, 'desde' => '2026-10-14', 'hasta' => '2026-10-15']))
         ->assertInertia(fn (Assert $page) => $page
             ->component('Pos/Cursos/Index')
             ->where('sede.id', $this->sede->id)
@@ -382,4 +385,43 @@ test('el listado muestra los cursos de la sede, los más recientes primero', fun
             ->where('cursos.1.numero_documento', '111')
             ->where('cursos.1.valor_curso', '350000.00')
             ->where('cursos.1.porcentaje_descuento', '50.00'));
+});
+
+test('sin filtro el listado muestra solo los cursos de hoy', function () {
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'numero_documento' => '111']);
+    Curso::factory()->for($this->sede)->create(['fecha' => today()->subDay(), 'numero_documento' => '222']);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cursos.index', $this->sede))
+        ->assertInertia(fn (Assert $page) => $page->has('cursos', 1)->where('cursos.0.numero_documento', '111'));
+});
+
+test('la sede elimina un curso no concretado con sus comprobantes y deja de contar en la caja', function () {
+    Storage::fake('local');
+    $usuarioSede = User::factory()->paraSede($this->sede)->create();
+    $this->actingAs($usuarioSede)->post(route('pos.sedes.cursos.store', $this->sede), datosCurso([
+        'forma_pago' => 'qr',
+        'comprobantes' => [UploadedFile::fake()->image('qr.png')],
+    ]))->assertSessionHasNoErrors();
+    $curso = Curso::sole();
+    $ruta = $curso->comprobantes()->sole()->ruta;
+
+    $this->delete(route('pos.cursos.destroy', $curso))->assertSessionHasNoErrors();
+
+    expect(Curso::count())->toBe(0);
+    Storage::disk('local')->assertMissing($ruta);
+    $this->get(route('pos.sedes.cierre.show', $this->sede))
+        ->assertInertia(fn (Assert $page) => $page->where('resumen.cantidad_cursos', 0));
+});
+
+test('no se elimina un curso de un día cerrado ni de otra sede', function () {
+    $curso = Curso::factory()->for($this->sede)->create(['fecha' => today()]);
+    CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()]);
+    $deOtraSede = Curso::factory()->create(['fecha' => today()]);
+
+    $this->actingAs(User::factory()->paraSede($this->sede)->create());
+    $this->delete(route('pos.cursos.destroy', $curso))->assertForbidden();
+    $this->delete(route('pos.cursos.destroy', $deOtraSede))->assertForbidden();
+
+    expect(Curso::count())->toBe(2);
 });

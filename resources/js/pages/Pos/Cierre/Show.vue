@@ -5,7 +5,6 @@ import GastoCajaController from '@/actions/App/Http/Controllers/Pos/GastoCajaCon
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import FormularioArqueo from '@/components/Pos/FormularioArqueo.vue';
-import FormularioGasto from '@/components/Pos/FormularioGasto.vue';
 import ResultadoArqueo from '@/components/Pos/ResultadoArqueo.vue';
 import ResumenCaja from '@/components/Pos/ResumenCaja.vue';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,7 @@ import type {
     CierreCaja,
     GastoCaja,
     ResumenCaja as ResumenCajaDelDia,
+    ResumenFupa,
     Sede,
 } from '@/types';
 
@@ -30,7 +30,7 @@ const props = defineProps<{
     valorGastos: number;
     valorEfectivoEsperado: number;
     estaCerrado: boolean;
-    valorDisponibleParaGastos: number;
+    fupa: ResumenFupa;
     cierre: CierreCaja | null;
     yaSeConsigno: boolean;
     cursosIncompletos: number;
@@ -192,13 +192,49 @@ function cambiarDia(fecha: string | number): void {
                     </tbody>
                 </table>
             </PanelTabla>
+        </section>
 
-            <FormularioGasto
-                v-if="!estaCerrado && sede.es_activa"
-                :sede-id="sede.id"
-                :fecha="fecha"
-                :disponible="valorDisponibleParaGastos"
-            />
+        <section class="rv flex flex-col gap-3.5" style="--i: 4">
+            <h2 class="font-heading text-lg leading-[normal] font-bold">
+                FUPA
+            </h2>
+            <div
+                class="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4"
+            >
+                <div
+                    v-for="dato in [
+                        { titulo: 'Al iniciar el día', valor: fupa.al_iniciar },
+                        {
+                            titulo: 'Cursos del día',
+                            valor: fupa.cursos_del_dia,
+                        },
+                        { titulo: 'Quedan para mañana', valor: fupa.quedan },
+                    ]"
+                    :key="dato.titulo"
+                    class="rounded-[18px] border bg-card p-[22px]"
+                >
+                    <p class="text-sm text-muted-foreground">
+                        {{ dato.titulo }}
+                    </p>
+                    <p
+                        class="mt-1.5 font-heading text-[32px] leading-[normal] font-bold"
+                        :class="{ 'text-danger': dato.valor < 0 }"
+                    >
+                        {{ dato.valor }}
+                    </p>
+                </div>
+            </div>
+            <p v-if="cierre?.nombre_pantallazo_fupa" class="text-sm">
+                Pantallazo:
+                <a
+                    :href="pos.cierres.pantallazoFupa.url(cierre.id)"
+                    class="rounded-sm font-semibold text-success hover:underline"
+                    >{{ cierre.nombre_pantallazo_fupa }}</a
+                >
+            </p>
+            <p v-else-if="!estaCerrado" class="text-sm text-muted-foreground">
+                Al cerrar el día adjunte el pantallazo de las FUPAs.
+            </p>
         </section>
 
         <ResultadoArqueo v-if="cierre" :cierre="cierre" />

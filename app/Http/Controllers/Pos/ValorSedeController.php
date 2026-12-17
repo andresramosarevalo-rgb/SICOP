@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pos;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pos\AgregarFupasRequest;
 use App\Http\Requests\Pos\GuardarValoresSedeRequest;
 use App\Models\ParametroPos;
 use App\Models\Sede;
@@ -30,6 +31,25 @@ class ValorSedeController extends Controller
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Valores guardados.']);
+
+        return to_route('pos.valores.index', ['seccion' => 'sedes']);
+    }
+
+    /**
+     * Suma FUPAs al inventario de la sede. La primera carga marca desde cuándo los cursos las gastan.
+     */
+    public function agregarFupas(AgregarFupasRequest $request, Sede $sede): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $sede): void {
+            $sede = Sede::query()->whereKey($sede->id)->lockForUpdate()->firstOrFail();
+
+            $sede->update([
+                'fupas_cargadas' => $sede->fupas_cargadas + $request->integer('cantidad'),
+                'fupas_desde' => $sede->fupas_desde ?? now(),
+            ]);
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'FUPAs agregadas.']);
 
         return to_route('pos.valores.index', ['seccion' => 'sedes']);
     }

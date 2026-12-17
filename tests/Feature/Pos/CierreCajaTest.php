@@ -24,14 +24,6 @@ beforeEach(function () {
     // esperado = 200.000 + 680.000 − 30.000 − gastos
 });
 
-function datosCierre(array $sobrescribir = []): array
-{
-    return [
-        'fecha' => today()->toDateString(),
-        ...$sobrescribir,
-    ];
-}
-
 function datosCursoDelDia(): array
 {
     return [
@@ -108,7 +100,7 @@ test('los gastos y los gestores salen del efectivo esperado y el sistema calcula
 
 test('el cierre ya no pide efectivo contado, datáfono ni QR', function () {
     $this->actingAs($this->usuarioSede)
-        ->post(route('pos.sedes.cierre.store', $this->sede), ['fecha' => today()->toDateString()])
+        ->post(route('pos.sedes.cierre.store', $this->sede), datosCierre())
         ->assertSessionHasNoErrors();
 
     expect(CierreCaja::firstOrFail())

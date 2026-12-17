@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pos;
 
 use App\Actions\Pos\CalcularPagoGestor;
+use App\Actions\Pos\CalcularSaldoConsignacion;
 use App\Enums\CodigoInfraccion;
 use App\Enums\FormaPago;
 use App\Enums\Referido;
@@ -33,10 +34,10 @@ use Throwable;
 class CursoController extends Controller
 {
     /**
-     * Muestra los cursos de la sede, los más recientes primero; sin fechas, todos. El resumen es
+     * Muestra los cursos de la sede, los más recientes primero; sin fechas, los de hoy. El resumen es
      * siempre el de hoy, aunque se filtre otro rango.
      */
-    public function index(FiltrarVentasRequest $request, Sede $sede): Response
+    public function index(FiltrarVentasRequest $request, Sede $sede, CalcularSaldoConsignacion $calcularSaldo): Response
     {
         $desde = $request->validated('desde');
         $hasta = $request->validated('hasta');
@@ -44,10 +45,12 @@ class CursoController extends Controller
         $cursos = $sede->cursos()
             ->when($desde, fn ($query) => $query->where('fecha', '>=', $desde))
             ->when($hasta, fn ($query) => $query->where('fecha', '<=', $hasta))
+            ->when(! $desde && ! $hasta, fn ($query) => $query->whereDate('fecha', today()))
             ->orderByDesc('fecha')
             ->orderByDesc('id')
             ->get();
         $deHoy = $sede->cursos()->whereDate('fecha', today())->get();
+        $hoyCerrado = CierreCaja::diaCerrado($sede->id, today());
 
         return Inertia::render('Pos/Cursos/Index', [
             'sede' => $sede,
@@ -59,6 +62,8 @@ class CursoController extends Controller
                 'valor' => $deHoy->sum(fn (Curso $curso) => (float) $curso->valor_curso),
                 'con_descuento' => $deHoy->where('valor_descuento', '>', 0)->count(),
             ],
+            'hoyCerrado' => $hoyCerrado,
+            'valorDisponibleParaGastos' => $hoyCerrado ? 0 : max(0.0, $calcularSaldo->disponibleParaGastos($sede, today()->toDateString())),
         ]);
     }
 
@@ -175,6 +180,29 @@ class CursoController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Curso actualizado.']);
 
         return to_route('pos.sedes.cursos.index', $curso->sede_id);
+    }
+
+    /**
+     * Elimina un curso que el cliente no concretó, con sus comprobantes, mientras el día esté abierto.
+     */
+    public function destroy(Curso $curso): RedirectResponse
+    {
+        Gate::authorize('operar-sede', $curso->sede);
+
+        $rutas = DB::transaction(function () use ($curso): array {
+            CierreCaja::exigirDiaAbierto($curso->sede_id, $curso->fecha);
+
+            $rutas = $curso->comprobantes()->pluck('ruta')->all();
+            $curso->delete();
+
+            return $rutas;
+        });
+
+        Storage::delete($rutas);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Curso eliminado.']);
+
+        return back();
     }
 
     /**

@@ -64,6 +64,11 @@ class Curso extends Model
     public const PORCENTAJES_DESCUENTO = [25, 50];
 
     /**
+     * Descuento, en porcentaje del valor del curso, de los clientes referidos por GoPass.
+     */
+    public const PORCENTAJE_DESCUENTO_GOPASS = 5;
+
+    /**
      * Horas que dura un curso; la hora de fin se calcula con ellas.
      */
     public const DURACION_HORAS = 2;

@@ -61,7 +61,7 @@ class GastoCajaController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Gasto registrado.']);
 
-        return to_route('pos.sedes.cierre.show', ['sede' => $sede, 'fecha' => $datos['fecha']]);
+        return back();
     }
 
     /**
