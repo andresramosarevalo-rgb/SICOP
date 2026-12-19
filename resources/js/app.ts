@@ -38,3 +38,37 @@ initializeTheme();
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();
+
+// Enter en una casilla de formulario pasa a la siguiente; en la última, al botón de enviar.
+document.addEventListener('keydown', (evento) => {
+    const campo = evento.target;
+
+    if (
+        evento.key !== 'Enter' ||
+        evento.isComposing ||
+        !(
+            campo instanceof HTMLInputElement ||
+            campo instanceof HTMLSelectElement
+        ) ||
+        ['checkbox', 'radio', 'file', 'submit', 'button'].includes(
+            campo.type,
+        ) ||
+        !campo.form
+    ) {
+        return;
+    }
+
+    const siguientes = Array.from(campo.form.elements).filter(
+        (elemento): elemento is HTMLElement =>
+            elemento instanceof HTMLElement &&
+            !elemento.matches(':disabled, [readonly], [type="hidden"]') &&
+            elemento.tabIndex >= 0 &&
+            elemento.offsetParent !== null,
+    );
+    const siguiente = siguientes[siguientes.indexOf(campo) + 1];
+
+    if (siguiente) {
+        evento.preventDefault();
+        siguiente.focus();
+    }
+});

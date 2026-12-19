@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import ConsignacionController from '@/actions/App/Http/Controllers/Pos/ConsignacionController';
 import FormularioConsignacion from '@/components/Pos/FormularioConsignacion.vue';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
+import PestanasConsolidado from '@/components/Pos/PestanasConsolidado.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import { Button } from '@/components/ui/button';
 import { formatearFecha, formatearPesos } from '@/lib/formato';
@@ -37,6 +38,8 @@ const filaElegida = computed(() =>
     <Head title="Consignaciones" />
 
     <PaginaPos>
+        <PestanasConsolidado activa="Consignaciones" />
+
         <header class="rv flex flex-col gap-2" style="--i: 1">
             <h1
                 class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"

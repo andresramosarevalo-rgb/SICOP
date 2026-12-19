@@ -36,6 +36,13 @@ class GastoCaja extends Model
     protected $table = 'gastos_caja';
 
     /**
+     * Ruta del soporte: no se envía al navegador.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['ruta_soporte'];
+
+    /**
      * Cierre de caja al que pertenece el gasto.
      *
      * @return BelongsTo<CierreCaja, $this>

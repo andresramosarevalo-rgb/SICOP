@@ -7,7 +7,18 @@ const props = defineProps<{
     resumen: ResumenCaja;
     valorGastos: number;
     valorEfectivoEsperado: number;
+    valorAcumuladoPorConsignar: number;
 }>();
+
+/**
+ * Todo lo que entró en el día por efectivo, datáfono y QR.
+ */
+const ingresoDelDia = computed(
+    () =>
+        Number(props.resumen.valor_efectivo_ventas) +
+        Number(props.resumen.valor_ventas_datafono) +
+        Number(props.resumen.valor_ventas_qr),
+);
 
 /**
  * Lo que los pagos del día tomaron por encima de su efectivo y de la base.
@@ -89,12 +100,40 @@ const faltante = computed(
             </div>
             <div class="col-span-full border-t border-line-faint pt-4">
                 <dt class="text-sm leading-[normal] text-muted-foreground">
-                    Efectivo que debe haber en caja
+                    Ingreso del día
                 </dt>
                 <dd
                     class="mt-1 font-heading text-[26px] leading-[normal] font-extrabold"
                 >
-                    {{ formatearPesos(Math.max(0, valorEfectivoEsperado)) }}
+                    {{ formatearPesos(ingresoDelDia) }}
+                </dd>
+                <dd class="mt-1 text-xs text-ink-3">
+                    Efectivo, datáfono y QR.
+                </dd>
+            </div>
+            <div>
+                <dt class="text-sm leading-[normal] text-muted-foreground">
+                    Acumulado por consignar
+                </dt>
+                <dd
+                    class="mt-1 font-heading text-[22px] leading-[normal] font-bold"
+                    :class="{ 'text-danger': valorAcumuladoPorConsignar < 0 }"
+                >
+                    {{ formatearPesos(valorAcumuladoPorConsignar) }}
+                </dd>
+                <dd class="mt-1 text-xs text-ink-3">
+                    De los días cerrados, menos lo consignado.
+                </dd>
+            </div>
+            <div>
+                <dt class="text-sm leading-[normal] text-muted-foreground">
+                    Efectivo en caja
+                </dt>
+                <dd
+                    class="mt-1 font-heading text-[22px] leading-[normal] font-bold"
+                    :class="{ 'text-danger': valorEfectivoEsperado < 0 }"
+                >
+                    {{ formatearPesos(valorEfectivoEsperado) }}
                 </dd>
                 <dd class="mt-1 text-xs text-ink-3">
                     Sin contar la base de caja.

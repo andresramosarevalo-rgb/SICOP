@@ -153,6 +153,7 @@ test('las cifras cerradas no cambian aunque cambie la tarifa o se editen las ven
             ->where('resumen.valor_pago_gestores', '30000.00')
             ->where('valorEfectivoEsperado', 650000)
             ->where('cierre.valor_a_consignar', '650000.00')
+            ->where('valorAcumuladoPorConsignar', 650000)
             ->where('cierre.cerrado_por.name', $this->usuarioSede->name));
 });
 
@@ -186,7 +187,7 @@ test('un día cerrado no impide registrar en otra fecha ni mover un registro hac
         ->assertSessionHasNoErrors();
 
     $this->actingAs($this->usuarioSede)
-        ->put(route('pos.cursos.update', $curso), datosCursoDelDia())
+        ->put(route('pos.cursos.update', $curso), array_merge(datosCursoDelDia(), ['numero_certificado' => 'CERT-002', 'numero_comparendo' => '50001000000087654321']))
         ->assertForbidden();
 });
 

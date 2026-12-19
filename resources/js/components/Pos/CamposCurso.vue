@@ -26,9 +26,7 @@ const descuentoInicial = Number(props.curso?.valor_descuento ?? 0);
 const conDescuento = ref(descuentoInicial > 0);
 
 const porcentaje = ref(
-    props.curso
-        ? Number(props.curso.porcentaje_descuento)
-        : props.porcentajesDescuento[0],
+    props.curso ? Number(props.curso.porcentaje_descuento) : 50,
 );
 
 const valorCurso = computed(
@@ -256,6 +254,7 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 class="campo-sicop"
                 id="numero_certificado"
                 name="numero_certificado"
+                :aria-invalid="!!errors.numero_certificado"
                 :default-value="curso?.numero_certificado ?? undefined"
             />
             <InputError :message="errors.numero_certificado" />
@@ -268,6 +267,7 @@ const claseEtiqueta = 'text-sm leading-[normal] font-semibold';
                 class="campo-sicop"
                 id="numero_comparendo"
                 name="numero_comparendo"
+                :aria-invalid="!!errors.numero_comparendo"
                 :default-value="curso?.numero_comparendo ?? undefined"
             />
             <InputError :message="errors.numero_comparendo" />
