@@ -5,8 +5,6 @@ import {
     Building2,
     GraduationCap,
     CarFront,
-    Wallet,
-    Landmark,
     Tag,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -34,9 +32,10 @@ const todasLasSecciones = [
         href: pos.sedes.index(),
     },
     {
-        titulo: 'Consolidado Sedes',
+        titulo: 'Consolidado',
         icono: GraduationCap,
-        detalle: 'Cursos registrados, por sede y rango de fechas.',
+        detalle:
+            'Cursos de las sedes, cierres de caja, consignaciones y comprobantes.',
         href: pos.cursos.index(),
     },
     {
@@ -50,18 +49,6 @@ const todasLasSecciones = [
         icono: Tag,
         detalle: 'Comparendos, tarifas del gestor, base de caja y FUPA.',
         href: pos.valores.index(),
-    },
-    {
-        titulo: 'Cierres de caja',
-        icono: Wallet,
-        detalle: 'Estado del cierre y arqueo de todas las sedes en un día.',
-        href: pos.cierres.index(),
-    },
-    {
-        titulo: 'Consignaciones',
-        icono: Landmark,
-        detalle: 'Lo que cada sede debe consignar y lo que ya consignó.',
-        href: pos.consignaciones.index(),
     },
 ];
 

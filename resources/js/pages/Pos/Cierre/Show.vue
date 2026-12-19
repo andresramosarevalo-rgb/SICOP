@@ -29,6 +29,7 @@ const props = defineProps<{
     gastos: GastoCaja[];
     valorGastos: number;
     valorEfectivoEsperado: number;
+    valorAcumuladoPorConsignar: number;
     estaCerrado: boolean;
     fupa: ResumenFupa;
     cierre: CierreCaja | null;
@@ -126,6 +127,7 @@ function cambiarDia(fecha: string | number): void {
             :resumen="resumen"
             :valor-gastos="valorGastos"
             :valor-efectivo-esperado="valorEfectivoEsperado"
+            :valor-acumulado-por-consignar="valorAcumuladoPorConsignar"
         />
 
         <section class="rv flex flex-col gap-3.5" style="--i: 3">

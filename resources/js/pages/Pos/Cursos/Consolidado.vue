@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import FiltroVentas from '@/components/Pos/FiltroVentas.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
+import PestanasConsolidado from '@/components/Pos/PestanasConsolidado.vue';
 import { Button } from '@/components/ui/button';
 import {
     etiquetaFormaPago,
@@ -16,7 +17,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Punto de venta', href: pos.inicio.index() },
-            { title: 'Consolidado Sedes', href: '' },
+            { title: 'Consolidado', href: '' },
         ],
     },
 });
@@ -35,6 +36,8 @@ defineProps<{
     <Head title="Consolidado Sedes" />
 
     <PaginaPos>
+        <PestanasConsolidado activa="Consolidado sedes" />
+
         <header
             class="rv flex flex-wrap items-end justify-between gap-5"
             style="--i: 1"
