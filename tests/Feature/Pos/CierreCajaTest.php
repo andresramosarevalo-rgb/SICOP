@@ -169,11 +169,42 @@ test('un día cerrado bloquea registrar y editar cursos y SOAT de esa fecha', fu
     $this->actingAs($this->usuarioSede)
         ->post(route('pos.sedes.soats.store', $this->sede), datosSoatDelDia())
         ->assertForbidden();
-    $this->actingAs($this->usuarioSede)->get(route('pos.cursos.edit', $curso))->assertForbidden();
     $this->actingAs($this->usuarioSede)->put(route('pos.cursos.update', $curso), datosCursoDelDia())->assertForbidden();
     $this->actingAs($this->usuarioSede)->put(route('pos.soats.update', $soat), datosSoatDelDia())->assertForbidden();
 
     expect(Curso::count())->toBe(2)->and(Soat::count())->toBe(1);
+});
+
+test('un curso o SOAT de un día cerrado se abre solo para ver y los listados lo marcan', function () {
+    $curso = Curso::first();
+    $soat = Soat::first();
+    $this->actingAs($this->usuarioSede)->post(route('pos.sedes.cierre.store', $this->sede), datosCierre());
+    $deAyer = Curso::factory()->for($this->sede)->create(['fecha' => today()->subDay()]);
+
+    $this->actingAs($this->usuarioSede)
+        ->get(route('pos.cursos.edit', $curso))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('Pos/Cursos/Edit')->where('soloLectura', true));
+    $this->get(route('pos.cursos.edit', $deAyer))
+        ->assertInertia(fn (Assert $page) => $page->where('soloLectura', false));
+
+    $this->get(route('pos.sedes.cursos.index', [$this->sede, 'desde' => today()->subDay()->toDateString()]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('cursos.0.dia_cerrado', true)
+            ->where('cursos.2.dia_cerrado', false));
+    $this->actingAs($this->gerente)
+        ->get(route('pos.cursos.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('cursos.0.dia_cerrado', true));
+
+    $this->actingAs($this->usuarioSede)
+        ->get(route('pos.soats.edit', $soat))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('Pos/Soats/Edit')->where('soloLectura', true));
+    $this->get(route('pos.sedes.soats.index', $this->sede))
+        ->assertInertia(fn (Assert $page) => $page->where('soats.0.dia_cerrado', true));
+    $this->actingAs($this->gerente)
+        ->get(route('pos.soats.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('soats.0.dia_cerrado', true));
 });
 
 // Issue #77, criterio 3

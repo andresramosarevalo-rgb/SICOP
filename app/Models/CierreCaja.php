@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * Cierre de caja (arqueo) de una sede en un día. Mientras está abierto solo guarda los gastos;
@@ -100,6 +101,26 @@ class CierreCaja extends Model
             ->whereDate('fecha', $fecha instanceof CarbonInterface ? $fecha->toDateString() : $fecha)
             ->where('estado', EstadoCierre::Cerrado)
             ->exists();
+    }
+
+    /**
+     * Marca en cada curso o SOAT si la caja de su día ya se cerró (`dia_cerrado`): entonces solo se puede ver.
+     *
+     * @template TRegistro of Curso|Soat
+     *
+     * @param  Collection<int, TRegistro>  $registros
+     * @return Collection<int, TRegistro>
+     */
+    public static function marcarDiasCerrados(Collection $registros): Collection
+    {
+        $cerrados = static::query()
+            ->where('estado', EstadoCierre::Cerrado)
+            ->whereIn('sede_id', $registros->pluck('sede_id')->unique())
+            ->whereIn('fecha', $registros->map(fn (Curso|Soat $registro) => $registro->fecha->toDateString())->unique())
+            ->get(['sede_id', 'fecha'])
+            ->map(fn (CierreCaja $cierre) => $cierre->sede_id.'|'.$cierre->fecha->toDateString());
+
+        return $registros->each(fn (Curso|Soat $registro) => $registro->setAttribute('dia_cerrado', $cerrados->contains($registro->sede_id.'|'.$registro->fecha->toDateString())));
     }
 
     /**

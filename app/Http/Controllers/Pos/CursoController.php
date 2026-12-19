@@ -56,7 +56,7 @@ class CursoController extends Controller
             'sede' => $sede,
             'desde' => $desde,
             'hasta' => $hasta,
-            'cursos' => $this->sinPagoGestorParaSedes($request, $cursos),
+            'cursos' => $this->sinPagoGestorParaSedes($request, CierreCaja::marcarDiasCerrados($cursos)),
             'resumenHoy' => [
                 'cantidad' => $deHoy->count(),
                 'valor' => $deHoy->sum(fn (Curso $curso) => (float) $curso->valor_curso),
@@ -117,12 +117,11 @@ class CursoController extends Controller
     }
 
     /**
-     * Muestra el formulario de edición del curso.
+     * Muestra el formulario de edición del curso; si la caja de su día ya se cerró, solo para verlo.
      */
     public function edit(Request $request, Curso $curso): Response
     {
         Gate::authorize('operar-sede', $curso->sede);
-        abort_if(CierreCaja::diaCerrado($curso->sede_id, $curso->fecha), 403, 'El día está cerrado.');
 
         $precios = PrecioCurso::vigentes();
 
@@ -138,6 +137,7 @@ class CursoController extends Controller
             ...$this->opcionesFormulario(),
             'precios' => $precios,
             'valorFupa' => $curso->valor_fupa,
+            'soloLectura' => CierreCaja::diaCerrado($curso->sede_id, $curso->fecha),
         ]);
     }
 

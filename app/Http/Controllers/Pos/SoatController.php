@@ -40,7 +40,7 @@ class SoatController extends Controller
             'sede' => $sede,
             'desde' => $desde,
             'hasta' => $hasta,
-            'soats' => $soats,
+            'soats' => CierreCaja::marcarDiasCerrados($soats),
             'resumenHoy' => [
                 'cantidad' => $deHoy->count(),
                 'valor' => $deHoy->sum(fn (Soat $soat) => (float) $soat->valor_soat),
@@ -83,18 +83,18 @@ class SoatController extends Controller
     }
 
     /**
-     * Muestra el formulario de edición del SOAT.
+     * Muestra el formulario de edición del SOAT; si la caja de su día ya se cerró, solo para verlo.
      */
     public function edit(Soat $soat): Response
     {
         Gate::authorize('operar-sede', $soat->sede);
-        abort_if(CierreCaja::diaCerrado($soat->sede_id, $soat->fecha), 403, 'El día está cerrado.');
 
         return Inertia::render('Pos/Soats/Edit', [
             'soat' => $soat,
             'sede' => $soat->sede,
             'tiposDocumento' => TipoDocumento::opciones(),
             'formasPago' => FormaPago::opciones(FormaPago::PARA_SOAT),
+            'soloLectura' => CierreCaja::diaCerrado($soat->sede_id, $soat->fecha),
         ]);
     }
 

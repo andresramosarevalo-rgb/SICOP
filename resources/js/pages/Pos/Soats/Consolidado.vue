@@ -112,9 +112,9 @@ defineProps<{
                                 as-child
                                 class="min-h-9 rounded-[10px] border-line-strong bg-transparent px-3.5 text-[13px] font-semibold shadow-none hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent"
                             >
-                                <Link :href="pos.soats.edit(soat.id)"
-                                    >Editar</Link
-                                >
+                                <Link :href="pos.soats.edit(soat.id)">{{
+                                    soat.dia_cerrado ? 'Ver' : 'Editar'
+                                }}</Link>
                             </Button>
                         </td>
                     </tr>
