@@ -25,6 +25,7 @@ const props = defineProps<{
     valorFupa: string;
     curso?: Curso;
     etiquetaGuardar: string;
+    soloLectura?: boolean;
 }>();
 
 const cobro = reactive({
@@ -84,16 +85,18 @@ function alEscribir(evento: Event): void {
             @input="alEscribir"
             @change="alEscribir"
         >
-            <CamposCurso
-                :errors="errors"
-                :tipos-documento="tiposDocumento"
-                :codigos-infraccion="codigosInfraccion"
-                :formas-pago="formasPago"
-                :referidos="referidos"
-                :porcentajes-descuento="porcentajesDescuento"
-                :precios="precios"
-                :curso="curso"
-            />
+            <fieldset :disabled="soloLectura" class="contents">
+                <CamposCurso
+                    :errors="errors"
+                    :tipos-documento="tiposDocumento"
+                    :codigos-infraccion="codigosInfraccion"
+                    :formas-pago="formasPago"
+                    :referidos="referidos"
+                    :porcentajes-descuento="porcentajesDescuento"
+                    :precios="precios"
+                    :curso="curso"
+                />
+            </fieldset>
             <div
                 class="flex flex-wrap justify-end gap-3 border-t border-line-faint pt-3"
             >
@@ -102,11 +105,12 @@ function alEscribir(evento: Event): void {
                     as-child
                     class="boton-plano h-12 rounded-full border-line-strong bg-card px-[22px] text-[15px] font-semibold shadow-none hover:bg-card dark:bg-card dark:hover:bg-card"
                 >
-                    <Link :href="pos.sedes.cursos.index(sede.id)"
-                        >Cancelar</Link
-                    >
+                    <Link :href="pos.sedes.cursos.index(sede.id)">{{
+                        soloLectura ? 'Volver' : 'Cancelar'
+                    }}</Link>
                 </Button>
                 <Button
+                    v-if="!soloLectura"
                     :disabled="processing"
                     class="boton-plano h-12 rounded-full px-[26px] text-[15px] font-bold hover:bg-primary"
                 >

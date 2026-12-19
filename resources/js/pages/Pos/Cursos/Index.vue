@@ -264,12 +264,19 @@ defineOptions({
                                 class="min-h-10 rounded-[10px] border-line-strong bg-transparent px-4 text-[13px] font-semibold shadow-none hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent"
                             >
                                 <Link :href="pos.cursos.edit(registro.id)">{{
-                                    registro.esta_completo
-                                        ? 'Editar'
-                                        : 'Continuar'
+                                    registro.dia_cerrado
+                                        ? 'Ver'
+                                        : registro.esta_completo
+                                          ? 'Editar'
+                                          : 'Continuar'
                                 }}</Link>
                             </Button>
-                            <Dialog v-if="props.sede.es_activa">
+                            <Dialog
+                                v-if="
+                                    props.sede.es_activa &&
+                                    !registro.dia_cerrado
+                                "
+                            >
                                 <DialogTrigger as-child>
                                     <Button
                                         variant="outline"
