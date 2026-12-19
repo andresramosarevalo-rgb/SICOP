@@ -14,6 +14,7 @@ const props = defineProps<{
     formasPago: Opcion[];
     soat?: Soat;
     etiquetaGuardar: string;
+    soloLectura?: boolean;
 }>();
 
 const cobro = reactive({ valor: Number(props.soat?.valor_soat ?? 0) });
@@ -40,12 +41,14 @@ function alEscribir(evento: Event): void {
             v-slot="{ errors, processing }"
             @input="alEscribir"
         >
-            <CamposSoat
-                :errors="errors"
-                :tipos-documento="tiposDocumento"
-                :formas-pago="formasPago"
-                :soat="soat"
-            />
+            <fieldset :disabled="soloLectura" class="contents">
+                <CamposSoat
+                    :errors="errors"
+                    :tipos-documento="tiposDocumento"
+                    :formas-pago="formasPago"
+                    :soat="soat"
+                />
+            </fieldset>
             <div
                 class="flex flex-wrap justify-end gap-3 border-t border-line-faint pt-3"
             >
@@ -54,9 +57,12 @@ function alEscribir(evento: Event): void {
                     as-child
                     class="boton-plano h-12 rounded-full border-line-strong bg-card px-[22px] text-[15px] font-semibold shadow-none hover:bg-card dark:bg-card dark:hover:bg-card"
                 >
-                    <Link :href="pos.sedes.soats.index(sede.id)">Cancelar</Link>
+                    <Link :href="pos.sedes.soats.index(sede.id)">{{
+                        soloLectura ? 'Volver' : 'Cancelar'
+                    }}</Link>
                 </Button>
                 <Button
+                    v-if="!soloLectura"
                     :disabled="processing"
                     class="boton-plano h-12 rounded-full px-[26px] text-[15px] font-bold hover:bg-primary"
                 >

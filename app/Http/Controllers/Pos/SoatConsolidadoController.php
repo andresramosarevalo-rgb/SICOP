@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pos;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pos\FiltrarVentasRequest;
+use App\Models\CierreCaja;
 use App\Models\Sede;
 use App\Models\Soat;
 use Inertia\Inertia;
@@ -33,7 +34,7 @@ class SoatConsolidadoController extends Controller
             ...$rango,
             'sedeId' => $sedeId,
             'sedes' => Sede::query()->visiblesPara($request->user())->orderBy('nombre')->get(['id', 'nombre']),
-            'soats' => $soats,
+            'soats' => CierreCaja::marcarDiasCerrados($soats),
             'valorTotal' => $soats->sum(fn (Soat $soat) => (float) $soat->valor_soat),
         ]);
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pos;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pos\FiltrarVentasRequest;
+use App\Models\CierreCaja;
 use App\Models\Curso;
 use App\Models\Sede;
 use Inertia\Inertia;
@@ -33,7 +34,7 @@ class CursoConsolidadoController extends Controller
             ...$rango,
             'sedeId' => $sedeId,
             'sedes' => Sede::query()->visiblesPara($request->user())->orderBy('nombre')->get(['id', 'nombre']),
-            'cursos' => $cursos,
+            'cursos' => CierreCaja::marcarDiasCerrados($cursos),
             'valorTotal' => $cursos->sum(fn (Curso $curso) => (float) $curso->valor_curso),
         ]);
     }

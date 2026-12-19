@@ -22,6 +22,7 @@ const props = defineProps<{
     porcentajesDescuento: number[];
     precios: PreciosCurso;
     valorFupa: string;
+    soloLectura: boolean;
 }>();
 
 defineOptions({
@@ -36,17 +37,20 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Editar curso" />
+    <Head :title="soloLectura ? 'Ver curso' : 'Editar curso'" />
 
     <PaginaPos>
         <header class="rv flex flex-col gap-2" style="--i: 1">
             <h1
                 class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
             >
-                Editar curso
+                {{ soloLectura ? 'Ver curso' : 'Editar curso' }}
             </h1>
             <p class="text-[17px] leading-[1.6] text-muted-foreground">
                 {{ props.sede.nombre }} · {{ props.sede.ciudad }}
+            </p>
+            <p v-if="soloLectura" class="text-sm text-warning">
+                La caja de este día ya se cerró: el curso solo se puede ver.
             </p>
         </header>
 
@@ -62,6 +66,7 @@ defineOptions({
             :valor-fupa="props.valorFupa"
             :curso="props.curso"
             etiqueta-guardar="Guardar curso"
+            :solo-lectura="soloLectura"
         />
     </PaginaPos>
 </template>

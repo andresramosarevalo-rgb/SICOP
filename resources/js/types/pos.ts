@@ -33,6 +33,8 @@ export type Curso = {
     valor_datafono: string;
     valor_qr: string;
     esta_completo: boolean;
+    /** Solo llega en los listados: la caja de su día ya se cerró. */
+    dia_cerrado?: boolean;
     comprobantes?: ComprobanteCurso[];
     sede?: Pick<Sede, 'id' | 'nombre' | 'ciudad'>;
 };
@@ -46,6 +48,8 @@ export type Soat = {
     id: number;
     sede_id: number;
     fecha: string;
+    /** Solo llega en los listados: la caja de su día ya se cerró. */
+    dia_cerrado?: boolean;
     tipo_documento: string;
     numero_documento: string;
     nombre_cliente: string;

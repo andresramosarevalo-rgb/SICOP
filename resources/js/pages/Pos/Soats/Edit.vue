@@ -11,6 +11,7 @@ const props = defineProps<{
     tiposDocumento: OpcionTipoDocumento[];
     formasPago: Opcion[];
     soat: Soat;
+    soloLectura: boolean;
 }>();
 
 defineOptions({
@@ -25,17 +26,20 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Editar SOAT" />
+    <Head :title="soloLectura ? 'Ver SOAT' : 'Editar SOAT'" />
 
     <PaginaPos>
         <header class="rv flex flex-col gap-2" style="--i: 1">
             <h1
                 class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
             >
-                Editar SOAT
+                {{ soloLectura ? 'Ver SOAT' : 'Editar SOAT' }}
             </h1>
             <p class="text-[17px] leading-[1.6] text-muted-foreground">
                 {{ props.sede.nombre }} · {{ props.sede.ciudad }}
+            </p>
+            <p v-if="soloLectura" class="text-sm text-warning">
+                La caja de este día ya se cerró: el SOAT solo se puede ver.
             </p>
         </header>
 
@@ -46,6 +50,7 @@ defineOptions({
             :formas-pago="props.formasPago"
             :soat="props.soat"
             etiqueta-guardar="Guardar"
+            :solo-lectura="soloLectura"
         />
     </PaginaPos>
 </template>
