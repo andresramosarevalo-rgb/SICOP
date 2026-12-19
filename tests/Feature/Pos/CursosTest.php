@@ -109,6 +109,26 @@ test('se pueden editar los datos de un curso', function () {
         ->numero_documento->toBe('1006123456');
 });
 
+test('no se registra un curso con un número de comparendo o de certificado que ya existe en otra sede', function (string $campo) {
+    Curso::factory()->create([$campo => datosCurso()[$campo]]);
+
+    $this->actingAs($this->gerente)
+        ->post(route('pos.sedes.cursos.store', $this->sede), datosCurso())
+        ->assertSessionHasErrors([$campo => $campo === 'numero_comparendo'
+            ? 'Ya existe un curso con este número de comparendo.'
+            : 'Ya existe un curso con este número de certificado.']);
+
+    expect(Curso::count())->toBe(1);
+})->with(['numero_comparendo', 'numero_certificado']);
+
+test('un curso se edita conservando sus propios números de comparendo y certificado', function () {
+    $curso = Curso::factory()->for($this->sede)->create(['numero_comparendo' => datosCurso()['numero_comparendo'], 'numero_certificado' => datosCurso()['numero_certificado']]);
+
+    $this->actingAs($this->gerente)
+        ->put(route('pos.cursos.update', $curso), datosCurso())
+        ->assertSessionHasNoErrors();
+});
+
 // Issue #67, criterio 2
 test('el cajero recibe 403 en los cursos', function () {
     $cajero = User::factory()->conRol(Rol::Cajero)->create();

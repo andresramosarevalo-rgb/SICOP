@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
+import PestanasConsolidado from '@/components/Pos/PestanasConsolidado.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +18,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             { title: 'Punto de venta', href: pos.inicio.index() },
-            { title: 'Cierres de caja', href: '' },
+            { title: 'Consolidado', href: '' },
         ],
     },
 });
@@ -39,6 +40,8 @@ function filtrarPorDia(fecha: string | number): void {
     <Head title="Cierres de caja" />
 
     <PaginaPos>
+        <PestanasConsolidado activa="Cierres de caja" />
+
         <header
             class="rv flex flex-wrap items-end justify-between gap-5"
             style="--i: 1"
@@ -55,15 +58,6 @@ function filtrarPorDia(fecha: string | number): void {
                 </p>
             </div>
             <div class="flex flex-wrap gap-2.5">
-                <Button
-                    variant="outline"
-                    as-child
-                    class="boton-plano h-12 rounded-full border-line-strong bg-card px-[22px] text-[15px] font-semibold shadow-none hover:bg-card dark:bg-card dark:hover:bg-card"
-                >
-                    <Link :href="pos.consignaciones.index()"
-                        >Consignaciones</Link
-                    >
-                </Button>
                 <Button
                     variant="outline"
                     as-child
