@@ -156,11 +156,15 @@ function cambiarDia(fecha: string | number): void {
                             </td>
                             <td>
                                 <a
+                                    v-if="gasto.nombre_soporte"
                                     :href="
                                         pos.cierre.gastos.soporte.url(gasto.id)
                                     "
                                     class="rounded-sm font-semibold text-success hover:underline"
                                     >{{ gasto.nombre_soporte }}</a
+                                >
+                                <span v-else class="text-muted-foreground"
+                                    >Sin soporte</span
                                 >
                             </td>
                             <td>

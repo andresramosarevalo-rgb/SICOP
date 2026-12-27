@@ -9,6 +9,7 @@ use App\Models\CierreCaja;
 use App\Models\GastoCaja;
 use App\Models\Sede;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,7 @@ use Throwable;
 class GastoCajaController extends Controller
 {
     /**
-     * Registra un gasto del día con su soporte. El soporte queda en el disco privado. Solo se paga
+     * Registra un gasto del día con su soporte, si lo trae. El soporte queda en el disco privado. Solo se paga
      * con efectivo que la sede tenga: el del día más el acumulado sin consignar.
      */
     public function store(StoreGastoCajaRequest $request, Sede $sede, CalcularSaldoConsignacion $calcularSaldo): RedirectResponse
@@ -31,7 +32,9 @@ class GastoCajaController extends Controller
         $datos = $request->validated();
         $soporte = $request->file('soporte');
 
-        $rutaSoporte = $soporte->store('soportes-caja') ?: throw new RuntimeException('No se pudo guardar el soporte.');
+        $rutaSoporte = $soporte instanceof UploadedFile
+            ? ($soporte->store('soportes-caja') ?: throw new RuntimeException('No se pudo guardar el soporte.'))
+            : null;
 
         try {
             DB::transaction(function () use ($sede, $calcularSaldo, $datos, $soporte, $rutaSoporte): void {
@@ -50,11 +53,13 @@ class GastoCajaController extends Controller
                     'concepto' => $datos['concepto'],
                     'valor_gasto' => $datos['valor_gasto'],
                     'ruta_soporte' => $rutaSoporte,
-                    'nombre_soporte' => $soporte->getClientOriginalName(),
+                    'nombre_soporte' => $soporte instanceof UploadedFile ? $soporte->getClientOriginalName() : null,
                 ]);
             });
         } catch (Throwable $excepcion) {
-            Storage::delete($rutaSoporte);
+            if ($rutaSoporte !== null) {
+                Storage::delete($rutaSoporte);
+            }
 
             throw $excepcion;
         }
@@ -79,7 +84,9 @@ class GastoCajaController extends Controller
             $gasto->delete();
         });
 
-        Storage::delete($gasto->ruta_soporte);
+        if ($gasto->ruta_soporte !== null) {
+            Storage::delete($gasto->ruta_soporte);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Gasto eliminado.']);
 
@@ -92,6 +99,7 @@ class GastoCajaController extends Controller
     public function soporte(GastoCaja $gasto): StreamedResponse
     {
         Gate::authorize('operar-sede', $gasto->cierreCaja->sede);
+        abort_if($gasto->ruta_soporte === null, 404);
 
         return Storage::download($gasto->ruta_soporte, $gasto->nombre_soporte);
     }

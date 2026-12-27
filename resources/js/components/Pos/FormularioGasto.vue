@@ -64,7 +64,7 @@ const emit = defineEmits<{ registrado: [] }>();
         </div>
         <div class="flex flex-col gap-2">
             <Label for="soporte" class="text-sm leading-[normal] font-semibold"
-                >Soporte (JPG, PNG o PDF)</Label
+                >Soporte (JPG, PNG o PDF, opcional)</Label
             >
             <Input
                 id="soporte"
@@ -72,7 +72,6 @@ const emit = defineEmits<{ registrado: [] }>();
                 type="file"
                 accept=".jpg,.jpeg,.png,.pdf"
                 class="campo-sicop pt-3"
-                required
             />
             <InputError :message="errors.soporte" />
         </div>
