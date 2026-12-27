@@ -2,6 +2,7 @@
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ConsignacionController from '@/actions/App/Http/Controllers/Pos/ConsignacionController';
+import FiltroVentas from '@/components/Pos/FiltroVentas.vue';
 import FormularioConsignacion from '@/components/Pos/FormularioConsignacion.vue';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
 import PestanasConsolidado from '@/components/Pos/PestanasConsolidado.vue';
@@ -9,7 +10,12 @@ import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import { Button } from '@/components/ui/button';
 import { formatearFecha, formatearPesos } from '@/lib/formato';
 import pos from '@/routes/pos';
-import type { Consignacion, DiaCerrado, FilaSaldoConsignacion } from '@/types';
+import type {
+    Consignacion,
+    DiaCerrado,
+    FilaSaldoConsignacion,
+    Sede,
+} from '@/types';
 
 defineOptions({
     layout: {
@@ -23,6 +29,9 @@ defineOptions({
 const page = usePage();
 
 const props = defineProps<{
+    desde: string | null;
+    hasta: string | null;
+    sedes: Pick<Sede, 'id' | 'nombre'>[];
     filas: FilaSaldoConsignacion[];
     sedeId: number | null;
     consignaciones: Consignacion[];
@@ -40,17 +49,48 @@ const filaElegida = computed(() =>
     <PaginaPos>
         <PestanasConsolidado activa="Consignaciones" />
 
-        <header class="rv flex flex-col gap-2" style="--i: 1">
-            <h1
-                class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
+        <header
+            class="rv flex flex-wrap items-end justify-between gap-5"
+            style="--i: 1"
+        >
+            <div class="flex flex-col gap-2">
+                <h1
+                    class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
+                >
+                    Consignaciones
+                </h1>
+                <p class="text-[17px] leading-[1.6] text-muted-foreground">
+                    Efectivo acumulado de los días cerrados que falta consignar.
+                    Se puede consignar todo o una parte, cualquier día.
+                </p>
+            </div>
+            <Button
+                v-if="
+                    page.props.auth.permisos.gestionarPos &&
+                    consignaciones.length > 0
+                "
+                variant="outline"
+                as-child
+                class="boton-plano h-12 rounded-full border-line-strong bg-card px-[22px] text-[15px] font-semibold shadow-none hover:bg-card dark:bg-card dark:hover:bg-card"
             >
-                Consignaciones
-            </h1>
-            <p class="text-[17px] leading-[1.6] text-muted-foreground">
-                Efectivo acumulado de los días cerrados que falta consignar. Se
-                puede consignar todo o una parte, cualquier día.
-            </p>
+                <a
+                    :href="
+                        pos.consignaciones.zip.url({
+                            query: { desde, hasta, sede_id: sedeId },
+                        })
+                    "
+                    >Descargar .zip</a
+                >
+            </Button>
         </header>
+
+        <FiltroVentas
+            :ruta="pos.consignaciones.index.url()"
+            :desde="desde"
+            :hasta="hasta"
+            :sede-id="sedeId"
+            :sedes="sedes.length > 1 ? sedes : undefined"
+        />
 
         <PanelTabla
             v-if="filas.length !== 1"
@@ -107,7 +147,11 @@ const filaElegida = computed(() =>
                                 <Link
                                     :href="
                                         pos.consignaciones.index({
-                                            query: { sede_id: fila.sede.id },
+                                            query: {
+                                                sede_id: fila.sede.id,
+                                                desde,
+                                                hasta,
+                                            },
                                         })
                                     "
                                     >Consignar</Link

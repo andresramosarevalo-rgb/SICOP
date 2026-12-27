@@ -10,13 +10,18 @@ use Illuminate\Validation\Rule;
 class FiltrarVentasRequest extends FormRequest
 {
     /**
-     * El listado de una sede lo filtra quien la opera; el consolidado, quien gestiona POS.
+     * El listado de una sede lo filtra quien la opera; las consignaciones, quien usa POS (cada uno
+     * ve solo sus sedes); el resto del consolidado, quien gestiona POS.
      */
     public function authorize(): bool
     {
         $sede = $this->route('sede');
 
-        return $sede instanceof Sede ? $this->user()->can('operar-sede', $sede) : $this->user()->can('gestionar-pos');
+        if ($sede instanceof Sede) {
+            return $this->user()->can('operar-sede', $sede);
+        }
+
+        return $this->user()->can($this->routeIs('pos.consignaciones.index') ? 'usar-pos' : 'gestionar-pos');
     }
 
     /**

@@ -6,15 +6,18 @@ import { Button } from '@/components/ui/button';
 import InputDinero from '@/components/InputDinero.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatearPesos } from '@/lib/formato';
+import { formatearPesos, hoy } from '@/lib/formato';
 
 defineProps<{
     sedeId: number;
     fecha: string;
     disponible: number;
+    /** Muestra el campo para elegir el día del gasto en lugar de fijarlo. */
+    elegirFecha?: boolean;
+    diaCerrado?: boolean;
 }>();
 
-const emit = defineEmits<{ registrado: [] }>();
+const emit = defineEmits<{ registrado: []; cambiarFecha: [fecha: string] }>();
 </script>
 
 <template>
@@ -39,7 +42,30 @@ const emit = defineEmits<{ registrado: [] }>();
             (ventas del día más el acumulado sin consignar; no incluye la base
             de caja).
         </p>
-        <input type="hidden" name="fecha" :value="fecha" />
+        <div v-if="elegirFecha" class="col-span-full flex flex-col gap-2">
+            <Label
+                for="fecha_gasto"
+                class="text-sm leading-[normal] font-semibold"
+                >Día del gasto</Label
+            >
+            <Input
+                id="fecha_gasto"
+                name="fecha"
+                type="date"
+                class="campo-sicop"
+                :max="hoy()"
+                :model-value="fecha"
+                required
+                @update:model-value="
+                    (valor) => valor && emit('cambiarFecha', String(valor))
+                "
+            />
+            <p v-if="diaCerrado" class="text-sm font-semibold text-warning">
+                Ese día ya está cerrado: no admite gastos.
+            </p>
+            <InputError :message="errors.fecha" />
+        </div>
+        <input v-else type="hidden" name="fecha" :value="fecha" />
         <div class="col-span-full flex flex-col gap-2">
             <Label for="concepto" class="text-sm leading-[normal] font-semibold"
                 >Concepto</Label
@@ -64,7 +90,7 @@ const emit = defineEmits<{ registrado: [] }>();
         </div>
         <div class="flex flex-col gap-2">
             <Label for="soporte" class="text-sm leading-[normal] font-semibold"
-                >Soporte (JPG, PNG o PDF)</Label
+                >Soporte (JPG, PNG o PDF, opcional)</Label
             >
             <Input
                 id="soporte"
@@ -72,7 +98,6 @@ const emit = defineEmits<{ registrado: [] }>();
                 type="file"
                 accept=".jpg,.jpeg,.png,.pdf"
                 class="campo-sicop pt-3"
-                required
             />
             <InputError :message="errors.soporte" />
         </div>
@@ -80,7 +105,7 @@ const emit = defineEmits<{ registrado: [] }>();
             class="col-span-full flex justify-end border-t border-line-faint pt-3"
         >
             <Button
-                :disabled="processing || disponible <= 0"
+                :disabled="processing || diaCerrado || disponible <= 0"
                 class="boton-plano h-12 rounded-full px-[26px] text-[15px] font-bold hover:bg-primary"
                 >Agregar gasto</Button
             >

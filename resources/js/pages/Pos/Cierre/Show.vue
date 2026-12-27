@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import { Form, Head, Link, router, usePage } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import CierreCajaController from '@/actions/App/Http/Controllers/Pos/CierreCajaController';
 import GastoCajaController from '@/actions/App/Http/Controllers/Pos/GastoCajaController';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
 import FormularioArqueo from '@/components/Pos/FormularioArqueo.vue';
+import FormularioGasto from '@/components/Pos/FormularioGasto.vue';
 import ResultadoArqueo from '@/components/Pos/ResultadoArqueo.vue';
 import ResumenCaja from '@/components/Pos/ResumenCaja.vue';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatearPesos, hoy } from '@/lib/formato';
@@ -30,12 +40,15 @@ const props = defineProps<{
     valorGastos: number;
     valorEfectivoEsperado: number;
     valorAcumuladoPorConsignar: number;
+    valorDisponibleParaGastos: number;
     estaCerrado: boolean;
     fupa: ResumenFupa;
     cierre: CierreCaja | null;
     yaSeConsigno: boolean;
     cursosIncompletos: number;
 }>();
+
+const gastoAbierto = ref(false);
 
 defineOptions({
     layout: {
@@ -131,9 +144,38 @@ function cambiarDia(fecha: string | number): void {
         />
 
         <section class="rv flex flex-col gap-3.5" style="--i: 3">
-            <h2 class="font-heading text-lg leading-[normal] font-bold">
-                Gastos del día
-            </h2>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-heading text-lg leading-[normal] font-bold">
+                    Gastos del día
+                </h2>
+                <Dialog
+                    v-if="sede.es_activa && !estaCerrado"
+                    v-model:open="gastoAbierto"
+                >
+                    <DialogTrigger as-child>
+                        <Button
+                            variant="outline"
+                            class="boton-plano h-11 rounded-full border-line-strong bg-card px-[22px] text-[15px] font-semibold shadow-none hover:bg-card dark:bg-card dark:hover:bg-card"
+                            >Registrar gasto</Button
+                        >
+                    </DialogTrigger>
+                    <DialogContent class="sm:max-w-[640px]">
+                        <DialogHeader>
+                            <DialogTitle>Gasto del día</DialogTitle>
+                            <DialogDescription
+                                >Se paga con el efectivo de la caja y se ve en
+                                el cierre de este día.</DialogDescription
+                            >
+                        </DialogHeader>
+                        <FormularioGasto
+                            :sede-id="sede.id"
+                            :fecha="fecha"
+                            :disponible="valorDisponibleParaGastos"
+                            @registrado="gastoAbierto = false"
+                        />
+                    </DialogContent>
+                </Dialog>
+            </div>
             <PanelTabla titulo="Gastos del día" sin-animacion ocultar-titulo>
                 <table class="min-w-0">
                     <thead>
@@ -156,11 +198,15 @@ function cambiarDia(fecha: string | number): void {
                             </td>
                             <td>
                                 <a
+                                    v-if="gasto.nombre_soporte"
                                     :href="
                                         pos.cierre.gastos.soporte.url(gasto.id)
                                     "
                                     class="rounded-sm font-semibold text-success hover:underline"
                                     >{{ gasto.nombre_soporte }}</a
+                                >
+                                <span v-else class="text-muted-foreground"
+                                    >Sin soporte</span
                                 >
                             </td>
                             <td>

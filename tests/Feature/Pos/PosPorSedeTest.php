@@ -47,12 +47,12 @@ test('el administrador de sede solo ve el cierre y las consignaciones de su sede
     CierreCaja::factory()->cerrado()->for($this->sedeB)->create(['fecha' => '2026-10-15', 'valor_a_consignar' => 200000]);
 
     $this->actingAs($this->administradorA)
-        ->get(route('pos.cierres.index', ['fecha' => '2026-10-15']))
+        ->get(route('pos.cierres.index', ['hasta' => '2026-10-15']))
         ->assertInertia(fn (Assert $page) => $page
             ->has('filas', 1)
             ->where('filas.0.sede.nombre', 'Sede A'));
 
-    $csv = $this->get(route('pos.cierres.exportar', ['fecha' => '2026-10-15']))->streamedContent();
+    $csv = $this->get(route('pos.cierres.exportar', ['hasta' => '2026-10-15']))->streamedContent();
     expect($csv)->toContain('Sede A')->not->toContain('Sede B');
 
     $this->get(route('pos.consignaciones.index'))

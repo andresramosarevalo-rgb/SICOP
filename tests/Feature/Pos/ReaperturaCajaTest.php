@@ -136,7 +136,7 @@ test('el gerente ve el estado del cierre de todas las sedes en un día', functio
         ->get(route('pos.cierres.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('Pos/Cierre/Index')
-            ->where('fecha', today()->toDateString())
+            ->where('hasta', today()->toDateString())
             ->has('filas', 3)
             ->where('filas.0.sede.nombre', 'Aaa Bogotá')
             ->where('filas.0.cierre.valor_a_consignar', '450000.00')
@@ -166,14 +166,38 @@ test('la lista de cierres filtra por día y valida la fecha', function () {
     cerrarDiaDeEjemplo($this->sede, today()->subDay()->toDateString(), ['valor_a_consignar' => 123000]);
 
     $this->actingAs($this->gerente)
-        ->get(route('pos.cierres.index', ['fecha' => today()->subDay()->toDateString()]))
+        ->get(route('pos.cierres.index', ['hasta' => today()->subDay()->toDateString()]))
         ->assertInertia(fn (Assert $page) => $page
             ->where('filas.0.cierre.valor_a_consignar', '123000.00')
             ->where('valorTotalAConsignar', 123000));
 
     $this->actingAs($this->gerente)
-        ->get(route('pos.cierres.index', ['fecha' => 'ayer']))
-        ->assertSessionHasErrors('fecha');
+        ->get(route('pos.cierres.index', ['hasta' => 'ayer']))
+        ->assertSessionHasErrors('hasta');
+});
+
+test('la lista de cierres da una fila por sede y día del rango y filtra por sede', function () {
+    $otra = Sede::factory()->create(['nombre' => 'Zzz Otra']);
+    $anteayer = today()->subDays(2)->toDateString();
+    cerrarDiaDeEjemplo($this->sede, $anteayer, ['valor_a_consignar' => 100000]);
+    cerrarDiaDeEjemplo($this->sede, today()->subDay()->toDateString(), ['valor_a_consignar' => 50000]);
+    cerrarDiaDeEjemplo($otra, $anteayer, ['valor_a_consignar' => 70000]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.cierres.index', ['desde' => $anteayer, 'hasta' => today()->toDateString()]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('filas', 6)
+            ->where('filas.0.fecha', $anteayer)
+            ->where('filas.1.sede.nombre', 'Zzz Otra')
+            ->where('filas.4.cierre', null)
+            ->where('valorTotalAConsignar', 220000));
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.cierres.index', ['desde' => $anteayer, 'hasta' => today()->toDateString(), 'sede_id' => $otra->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('filas', 3)
+            ->where('filas.0.sede.id', $otra->id)
+            ->where('valorTotalAConsignar', 70000));
 });
 
 // Issue #78, criterio 2

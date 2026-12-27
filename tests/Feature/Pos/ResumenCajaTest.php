@@ -96,11 +96,26 @@ test('el gasto guarda su soporte en el disco privado', function () {
 });
 
 // Issue #76, criterio 3
-test('el gasto exige el soporte, un formato permitido y un tamaño máximo', function () {
+test('el gasto sin soporte se registra y se elimina sin tocar archivos', function () {
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_efectivo' => 100000]);
+
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto(['soporte' => null]))
-        ->assertSessionHasErrors(['soporte' => 'Adjunte el soporte del gasto.']);
+        ->assertSessionHasNoErrors();
 
+    $gasto = GastoCaja::firstOrFail();
+
+    expect($gasto->ruta_soporte)->toBeNull()
+        ->and($gasto->nombre_soporte)->toBeNull();
+    $this->actingAs($this->gerente)->get(route('pos.cierre.gastos.soporte', $gasto))->assertNotFound();
+
+    $this->actingAs($this->gerente)->delete(route('pos.cierre.gastos.destroy', $gasto))->assertRedirect();
+
+    expect(GastoCaja::count())->toBe(0);
+});
+
+// Issue #76, criterio 3
+test('el soporte del gasto debe tener un formato permitido y un tamaño máximo', function () {
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto(['soporte' => UploadedFile::fake()->create('virus.exe', 10)]))
         ->assertSessionHasErrors(['soporte' => 'El soporte debe ser una imagen JPG o PNG, o un PDF.']);
@@ -144,6 +159,59 @@ test('un día cerrado no admite agregar ni eliminar gastos', function () {
     $this->actingAs($this->gerente)->delete(route('pos.cierre.gastos.destroy', $gasto))->assertForbidden();
 
     expect(GastoCaja::count())->toBe(1);
+});
+
+test('el cierre de un día anterior abierto ofrece y registra sus gastos con el efectivo de esa fecha', function () {
+    $ayer = today()->subDay()->toDateString();
+    Curso::factory()->for($this->sede)->create(['fecha' => $ayer, 'valor_efectivo' => 50000, 'valor_pago_gestor' => 0]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cierre.show', [$this->sede, 'fecha' => $ayer]))
+        ->assertInertia(fn (Assert $page) => $page->where('valorDisponibleParaGastos', 50000));
+
+    $this->actingAs($this->gerente)
+        ->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto(['fecha' => $ayer]))
+        ->assertSessionHasNoErrors();
+
+    expect(GastoCaja::firstOrFail()->cierreCaja->fecha->toDateString())->toBe($ayer);
+});
+
+test('la pantalla de cursos da el efectivo para gastos del día elegido y avisa si está cerrado', function () {
+    $ayer = today()->subDay()->toDateString();
+    Curso::factory()->for($this->sede)->create(['fecha' => $ayer, 'valor_efectivo' => 40000, 'valor_pago_gestor' => 0]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cursos.index', [$this->sede, 'fecha_gasto' => $ayer]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('fechaGasto', $ayer)
+            ->where('diaGastoCerrado', false)
+            ->where('valorDisponibleParaGastos', 40000));
+
+    CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => $ayer]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cursos.index', [$this->sede, 'fecha_gasto' => $ayer]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('diaGastoCerrado', true)
+            ->where('valorDisponibleParaGastos', 0));
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cursos.index', [$this->sede, 'fecha_gasto' => today()->addDay()->toDateString()]))
+        ->assertSessionHasErrors('fecha_gasto');
+});
+
+test('el cierre de un día anterior ya cerrado no ofrece gastos ni los acepta', function () {
+    $cierre = CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDay()]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cierre.show', [$this->sede, 'fecha' => $cierre->fecha->toDateString()]))
+        ->assertInertia(fn (Assert $page) => $page->where('valorDisponibleParaGastos', 0));
+
+    $this->actingAs($this->gerente)
+        ->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto(['fecha' => $cierre->fecha->toDateString()]))
+        ->assertForbidden();
+
+    expect(GastoCaja::count())->toBe(0);
 });
 
 // Issue #76, criterio 3

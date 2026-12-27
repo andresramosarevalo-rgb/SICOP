@@ -35,12 +35,16 @@ class CursoController extends Controller
 {
     /**
      * Muestra los cursos de la sede, los más recientes primero; sin fechas, los de hoy. El resumen es
-     * siempre el de hoy, aunque se filtre otro rango.
+     * siempre el de hoy, aunque se filtre otro rango. El efectivo para gastos es el del día elegido
+     * en el formulario del gasto; sin día, el de hoy.
      */
     public function index(FiltrarVentasRequest $request, Sede $sede, CalcularSaldoConsignacion $calcularSaldo): Response
     {
         $desde = $request->validated('desde');
         $hasta = $request->validated('hasta');
+        $fechaGasto = $request->validate([
+            'fecha_gasto' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+        ])['fecha_gasto'] ?? today()->toDateString();
 
         $cursos = $sede->cursos()
             ->when($desde, fn ($query) => $query->where('fecha', '>=', $desde))
@@ -50,7 +54,7 @@ class CursoController extends Controller
             ->orderByDesc('id')
             ->get();
         $deHoy = $sede->cursos()->whereDate('fecha', today())->get();
-        $hoyCerrado = CierreCaja::diaCerrado($sede->id, today());
+        $diaGastoCerrado = CierreCaja::diaCerrado($sede->id, $fechaGasto);
 
         return Inertia::render('Pos/Cursos/Index', [
             'sede' => $sede,
@@ -62,8 +66,9 @@ class CursoController extends Controller
                 'valor' => $deHoy->sum(fn (Curso $curso) => (float) $curso->valor_curso),
                 'con_descuento' => $deHoy->where('valor_descuento', '>', 0)->count(),
             ],
-            'hoyCerrado' => $hoyCerrado,
-            'valorDisponibleParaGastos' => $hoyCerrado ? 0 : max(0.0, $calcularSaldo->disponibleParaGastos($sede, today()->toDateString())),
+            'fechaGasto' => $fechaGasto,
+            'diaGastoCerrado' => $diaGastoCerrado,
+            'valorDisponibleParaGastos' => $diaGastoCerrado ? 0 : max(0.0, $calcularSaldo->disponibleParaGastos($sede, $fechaGasto)),
         ]);
     }
 

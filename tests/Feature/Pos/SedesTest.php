@@ -154,7 +154,7 @@ test('todas las rutas de POS responden 403 al cajero y redirigen al visitante al
         }
     }
 
-    expect($rutas)->toHaveCount(44)
+    expect($rutas)->toHaveCount(46)
         ->and($expuestas)->toBe([]);
 });
 
