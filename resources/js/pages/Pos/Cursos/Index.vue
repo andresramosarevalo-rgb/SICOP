@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, router } from '@inertiajs/vue3';
 import { TriangleAlert } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import CursoController from '@/actions/App/Http/Controllers/Pos/CursoController';
@@ -23,7 +23,6 @@ import {
     etiquetaFormaPago,
     formatearFecha,
     formatearPesos,
-    hoy,
 } from '@/lib/formato';
 import pos from '@/routes/pos';
 import type { Curso, Sede } from '@/types';
@@ -34,11 +33,19 @@ const props = defineProps<{
     hasta: string | null;
     cursos: Curso[];
     resumenHoy: { cantidad: number; valor: number; con_descuento: number };
-    hoyCerrado: boolean;
+    fechaGasto: string;
+    diaGastoCerrado: boolean;
     valorDisponibleParaGastos: number;
 }>();
 
 const gastoAbierto = ref(false);
+
+function cambiarFechaGasto(fecha: string): void {
+    router.reload({
+        data: { fecha_gasto: fecha },
+        only: ['fechaGasto', 'diaGastoCerrado', 'valorDisponibleParaGastos'],
+    });
+}
 
 const resumen = computed(() => [
     {
@@ -110,10 +117,7 @@ defineOptions({
                         >Consignaciones</Link
                     >
                 </Button>
-                <Dialog
-                    v-if="props.sede.es_activa && !props.hoyCerrado"
-                    v-model:open="gastoAbierto"
-                >
+                <Dialog v-if="props.sede.es_activa" v-model:open="gastoAbierto">
                     <DialogTrigger as-child>
                         <Button variant="outline" :class="claseBotonSecundario"
                             >Registrar gasto</Button
@@ -121,17 +125,21 @@ defineOptions({
                     </DialogTrigger>
                     <DialogContent class="sm:max-w-[640px]">
                         <DialogHeader>
-                            <DialogTitle>Gasto de hoy</DialogTitle>
+                            <DialogTitle>Registrar gasto</DialogTitle>
                             <DialogDescription
-                                >Se paga con el efectivo de la caja y se ve en
-                                el cierre del día.</DialogDescription
+                                >Elija el día del gasto: se paga con el efectivo
+                                de la caja y se ve en el cierre de ese
+                                día.</DialogDescription
                             >
                         </DialogHeader>
                         <FormularioGasto
                             :sede-id="props.sede.id"
-                            :fecha="hoy()"
+                            :fecha="props.fechaGasto"
                             :disponible="props.valorDisponibleParaGastos"
+                            :dia-cerrado="props.diaGastoCerrado"
+                            elegir-fecha
                             @registrado="gastoAbierto = false"
+                            @cambiar-fecha="cambiarFechaGasto"
                         />
                     </DialogContent>
                 </Dialog>

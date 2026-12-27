@@ -52,6 +52,7 @@ class CierreCajaController extends Controller
             'valorGastos' => $valorGastos,
             'valorEfectivoEsperado' => (float) $resumen['valor_efectivo_ventas'] - (float) $resumen['valor_pago_gestores'] - $valorGastos,
             'valorAcumuladoPorConsignar' => $calcularSaldo->saldoDe($sede),
+            'valorDisponibleParaGastos' => $cierre?->estaCerrado() ? 0 : max(0.0, $calcularSaldo->disponibleParaGastos($sede, $fecha)),
             'estaCerrado' => $cierre?->estaCerrado() ?? false,
             'fupa' => [
                 'al_iniciar' => $fupasQuedan + $cursosDelDia,
