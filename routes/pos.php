@@ -63,7 +63,9 @@ Route::middleware(['auth', 'verified'])
             Route::get('soats', SoatConsolidadoController::class)->name('soats.index');
             Route::get('cierres', CierreCajaGeneralController::class)->name('cierres.index');
             Route::get('cierres/exportar', ExportarCierresController::class)->name('cierres.exportar');
-            Route::get('comprobantes', ComprobanteController::class)->name('comprobantes.index');
+            Route::get('comprobantes', [ComprobanteController::class, 'index'])->name('comprobantes.index');
+            Route::get('comprobantes/zip', [ComprobanteController::class, 'zip'])->name('comprobantes.zip');
+            Route::get('consignaciones/zip', [ConsignacionController::class, 'zip'])->name('consignaciones.zip');
             Route::delete('consignaciones/{consignacion}', [ConsignacionController::class, 'destroy'])->name('consignaciones.destroy');
             Route::post('sedes/{sede}/cierre/reabrir', [CierreCajaController::class, 'reabrir'])->name('sedes.cierre.reabrir');
         });

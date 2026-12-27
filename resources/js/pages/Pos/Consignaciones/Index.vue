@@ -49,16 +49,39 @@ const filaElegida = computed(() =>
     <PaginaPos>
         <PestanasConsolidado activa="Consignaciones" />
 
-        <header class="rv flex flex-col gap-2" style="--i: 1">
-            <h1
-                class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
+        <header
+            class="rv flex flex-wrap items-end justify-between gap-5"
+            style="--i: 1"
+        >
+            <div class="flex flex-col gap-2">
+                <h1
+                    class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
+                >
+                    Consignaciones
+                </h1>
+                <p class="text-[17px] leading-[1.6] text-muted-foreground">
+                    Efectivo acumulado de los días cerrados que falta consignar.
+                    Se puede consignar todo o una parte, cualquier día.
+                </p>
+            </div>
+            <Button
+                v-if="
+                    page.props.auth.permisos.gestionarPos &&
+                    consignaciones.length > 0
+                "
+                variant="outline"
+                as-child
+                class="boton-plano h-12 rounded-full border-line-strong bg-card px-[22px] text-[15px] font-semibold shadow-none hover:bg-card dark:bg-card dark:hover:bg-card"
             >
-                Consignaciones
-            </h1>
-            <p class="text-[17px] leading-[1.6] text-muted-foreground">
-                Efectivo acumulado de los días cerrados que falta consignar. Se
-                puede consignar todo o una parte, cualquier día.
-            </p>
+                <a
+                    :href="
+                        pos.consignaciones.zip.url({
+                            query: { desde, hasta, sede_id: sedeId },
+                        })
+                    "
+                    >Descargar .zip</a
+                >
+            </Button>
         </header>
 
         <FiltroVentas

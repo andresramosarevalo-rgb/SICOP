@@ -3,6 +3,7 @@ import { Head } from '@inertiajs/vue3';
 import FiltroVentas from '@/components/Pos/FiltroVentas.vue';
 import PaginaPos from '@/components/Pos/PaginaPos.vue';
 import PanelTabla from '@/components/Pos/PanelTabla.vue';
+import { Button } from '@/components/ui/button';
 import PestanasConsolidado from '@/components/Pos/PestanasConsolidado.vue';
 import {
     etiquetaFormaPago,
@@ -49,16 +50,39 @@ defineProps<{
     <PaginaPos>
         <PestanasConsolidado activa="Comprobantes" />
 
-        <header class="rv flex flex-col gap-2" style="--i: 1">
-            <h1
-                class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
+        <header
+            class="rv flex flex-wrap items-end justify-between gap-5"
+            style="--i: 1"
+        >
+            <div class="flex flex-col gap-2">
+                <h1
+                    class="font-heading text-3xl leading-[1.15] font-extrabold md:text-[34px]"
+                >
+                    Comprobantes
+                </h1>
+                <p class="text-[17px] leading-[1.6] text-muted-foreground">
+                    Comprobantes de los pagos por datáfono y QR y soportes de
+                    los gastos en el rango de fechas elegido.
+                </p>
+            </div>
+            <Button
+                v-if="
+                    comprobantesCurso.length > 0 ||
+                    gastos.some((gasto) => gasto.nombre_soporte)
+                "
+                variant="outline"
+                as-child
+                class="boton-plano h-12 rounded-full border-line-strong bg-card px-[22px] text-[15px] font-semibold shadow-none hover:bg-card dark:bg-card dark:hover:bg-card"
             >
-                Comprobantes
-            </h1>
-            <p class="text-[17px] leading-[1.6] text-muted-foreground">
-                Comprobantes de los pagos por datáfono y QR y soportes de los
-                gastos en el rango de fechas elegido.
-            </p>
+                <a
+                    :href="
+                        pos.comprobantes.zip.url({
+                            query: { desde, hasta, sede_id: sedeId },
+                        })
+                    "
+                    >Descargar .zip</a
+                >
+            </Button>
         </header>
 
         <FiltroVentas
