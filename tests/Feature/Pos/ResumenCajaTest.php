@@ -161,6 +161,35 @@ test('un día cerrado no admite agregar ni eliminar gastos', function () {
     expect(GastoCaja::count())->toBe(1);
 });
 
+test('el cierre de un día anterior abierto ofrece y registra sus gastos con el efectivo de esa fecha', function () {
+    $ayer = today()->subDay()->toDateString();
+    Curso::factory()->for($this->sede)->create(['fecha' => $ayer, 'valor_efectivo' => 50000, 'valor_pago_gestor' => 0]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cierre.show', [$this->sede, 'fecha' => $ayer]))
+        ->assertInertia(fn (Assert $page) => $page->where('valorDisponibleParaGastos', 50000));
+
+    $this->actingAs($this->gerente)
+        ->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto(['fecha' => $ayer]))
+        ->assertSessionHasNoErrors();
+
+    expect(GastoCaja::firstOrFail()->cierreCaja->fecha->toDateString())->toBe($ayer);
+});
+
+test('el cierre de un día anterior ya cerrado no ofrece gastos ni los acepta', function () {
+    $cierre = CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDay()]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cierre.show', [$this->sede, 'fecha' => $cierre->fecha->toDateString()]))
+        ->assertInertia(fn (Assert $page) => $page->where('valorDisponibleParaGastos', 0));
+
+    $this->actingAs($this->gerente)
+        ->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto(['fecha' => $cierre->fecha->toDateString()]))
+        ->assertForbidden();
+
+    expect(GastoCaja::count())->toBe(0);
+});
+
 // Issue #76, criterio 3
 test('una sede inactiva no registra gastos', function () {
     $sede = Sede::factory()->create(['es_activa' => false]);
