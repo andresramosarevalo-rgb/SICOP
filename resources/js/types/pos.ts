@@ -103,7 +103,7 @@ export type GastoCaja = {
     id: number;
     concepto: string;
     valor_gasto: string;
-    nombre_soporte: string;
+    nombre_soporte: string | null;
 };
 
 export type CierreCaja = {

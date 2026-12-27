@@ -96,11 +96,26 @@ test('el gasto guarda su soporte en el disco privado', function () {
 });
 
 // Issue #76, criterio 3
-test('el gasto exige el soporte, un formato permitido y un tamaño máximo', function () {
+test('el gasto sin soporte se registra y se elimina sin tocar archivos', function () {
+    Curso::factory()->for($this->sede)->create(['fecha' => today(), 'valor_efectivo' => 100000]);
+
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto(['soporte' => null]))
-        ->assertSessionHasErrors(['soporte' => 'Adjunte el soporte del gasto.']);
+        ->assertSessionHasNoErrors();
 
+    $gasto = GastoCaja::firstOrFail();
+
+    expect($gasto->ruta_soporte)->toBeNull()
+        ->and($gasto->nombre_soporte)->toBeNull();
+    $this->actingAs($this->gerente)->get(route('pos.cierre.gastos.soporte', $gasto))->assertNotFound();
+
+    $this->actingAs($this->gerente)->delete(route('pos.cierre.gastos.destroy', $gasto))->assertRedirect();
+
+    expect(GastoCaja::count())->toBe(0);
+});
+
+// Issue #76, criterio 3
+test('el soporte del gasto debe tener un formato permitido y un tamaño máximo', function () {
     $this->actingAs($this->gerente)
         ->post(route('pos.sedes.cierre.gastos.store', $this->sede), datosGasto(['soporte' => UploadedFile::fake()->create('virus.exe', 10)]))
         ->assertSessionHasErrors(['soporte' => 'El soporte debe ser una imagen JPG o PNG, o un PDF.']);

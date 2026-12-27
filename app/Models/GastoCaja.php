@@ -17,8 +17,8 @@ use Illuminate\Support\Carbon;
  * @property int $cierre_caja_id
  * @property string $concepto
  * @property string $valor_gasto
- * @property string $ruta_soporte
- * @property string $nombre_soporte
+ * @property string|null $ruta_soporte
+ * @property string|null $nombre_soporte
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

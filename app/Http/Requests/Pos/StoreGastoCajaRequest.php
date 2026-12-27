@@ -26,7 +26,7 @@ class StoreGastoCajaRequest extends FormRequest
             'fecha' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'concepto' => ['required', 'string', 'max:200'],
             'valor_gasto' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999999'],
-            'soporte' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'soporte' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ];
     }
 
@@ -41,7 +41,6 @@ class StoreGastoCajaRequest extends FormRequest
             'required' => 'Este campo es obligatorio.',
             'fecha.before_or_equal' => 'La fecha no puede ser futura.',
             'valor_gasto.gt' => 'El valor debe ser mayor que cero.',
-            'soporte.required' => 'Adjunte el soporte del gasto.',
             'soporte.mimes' => 'El soporte debe ser una imagen JPG o PNG, o un PDF.',
             'soporte.max' => 'El soporte no puede pesar más de 5 MB.',
         ];
