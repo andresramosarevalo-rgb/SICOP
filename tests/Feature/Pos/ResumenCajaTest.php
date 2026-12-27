@@ -176,6 +176,30 @@ test('el cierre de un día anterior abierto ofrece y registra sus gastos con el 
     expect(GastoCaja::firstOrFail()->cierreCaja->fecha->toDateString())->toBe($ayer);
 });
 
+test('la pantalla de cursos da el efectivo para gastos del día elegido y avisa si está cerrado', function () {
+    $ayer = today()->subDay()->toDateString();
+    Curso::factory()->for($this->sede)->create(['fecha' => $ayer, 'valor_efectivo' => 40000, 'valor_pago_gestor' => 0]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cursos.index', [$this->sede, 'fecha_gasto' => $ayer]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('fechaGasto', $ayer)
+            ->where('diaGastoCerrado', false)
+            ->where('valorDisponibleParaGastos', 40000));
+
+    CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => $ayer]);
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cursos.index', [$this->sede, 'fecha_gasto' => $ayer]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('diaGastoCerrado', true)
+            ->where('valorDisponibleParaGastos', 0));
+
+    $this->actingAs($this->gerente)
+        ->get(route('pos.sedes.cursos.index', [$this->sede, 'fecha_gasto' => today()->addDay()->toDateString()]))
+        ->assertSessionHasErrors('fecha_gasto');
+});
+
 test('el cierre de un día anterior ya cerrado no ofrece gastos ni los acepta', function () {
     $cierre = CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDay()]);
 
