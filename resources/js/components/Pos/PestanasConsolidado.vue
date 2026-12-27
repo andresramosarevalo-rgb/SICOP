@@ -1,17 +1,43 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import pos from '@/routes/pos';
 
 defineProps<{ activa: string }>();
 
 const page = usePage();
 
-const pestanas = [
-    { titulo: 'Consolidado sedes', href: pos.cursos.index() },
-    { titulo: 'Cierres de caja', href: pos.cierres.index() },
-    { titulo: 'Consignaciones', href: pos.consignaciones.index() },
-    { titulo: 'Comprobantes', href: pos.comprobantes.index() },
-];
+/** El filtro de la pestaña actual viaja a las demás. */
+const filtro = computed(() => {
+    const consulta = new URLSearchParams(page.url.split('?')[1] ?? '');
+
+    return Object.fromEntries(
+        ['desde', 'hasta', 'sede_id'].flatMap((campo) => {
+            const valor = consulta.get(campo);
+
+            return valor ? [[campo, valor]] : [];
+        }),
+    );
+});
+
+const pestanas = computed(() => [
+    {
+        titulo: 'Consolidado sedes',
+        href: pos.cursos.index({ query: filtro.value }),
+    },
+    {
+        titulo: 'Cierres de caja',
+        href: pos.cierres.index({ query: filtro.value }),
+    },
+    {
+        titulo: 'Consignaciones',
+        href: pos.consignaciones.index({ query: filtro.value }),
+    },
+    {
+        titulo: 'Comprobantes',
+        href: pos.comprobantes.index({ query: filtro.value }),
+    },
+]);
 </script>
 
 <template>

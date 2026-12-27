@@ -85,6 +85,27 @@ test('al elegir una sede muestra sus consignaciones y sus días cerrados', funct
             ->where('dias.0.fecha', today()->subDay()->toDateString()));
 });
 
+test('el filtro por fechas limita las consignaciones y los días cerrados de la sede', function () {
+    $ayer = today()->subDay()->toDateString();
+    CierreCaja::factory()->cerrado()->for($this->sede)->create(['fecha' => today()->subDays(5), 'valor_a_consignar' => 100000]);
+    Consignacion::factory()->for($this->sede)->create(['fecha_consignacion' => today()->subDays(5)]);
+    Consignacion::factory()->for($this->sede)->create(['fecha_consignacion' => $ayer, 'referencia' => 'REF-AYER']);
+
+    $this->actingAs($this->usuarioSede)
+        ->get(route('pos.consignaciones.index', ['desde' => $ayer, 'hasta' => $ayer]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('desde', $ayer)
+            ->has('consignaciones', 1)
+            ->where('consignaciones.0.referencia', 'REF-AYER')
+            ->has('dias', 1)
+            ->where('dias.0.fecha', $ayer)
+            ->where('filas.0.valor_acumulado', 400000));
+
+    $this->actingAs($this->usuarioSede)
+        ->get(route('pos.consignaciones.index'))
+        ->assertInertia(fn (Assert $page) => $page->has('consignaciones', 2)->has('dias', 2));
+});
+
 test('el cajero entra directo al acumulado de su sede y no ve el de otra', function () {
     $otra = Sede::factory()->create();
 

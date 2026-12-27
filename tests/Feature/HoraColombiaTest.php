@@ -20,7 +20,7 @@ test('de noche el cierre y los consolidados abren en el día de Colombia', funct
         ->assertInertia(fn (Assert $page) => $page->where($campo, '2026-12-12'));
 })->with([
     'cierre de la sede' => ['pos.sedes.cierre.show', 'fecha'],
-    'cierres de caja' => ['pos.cierres.index', 'fecha'],
+    'cierres de caja' => ['pos.cierres.index', 'hasta'],
     'consolidado de cursos' => ['pos.cursos.index', 'hasta'],
     'consolidado de SOAT' => ['pos.soats.index', 'hasta'],
 ]);

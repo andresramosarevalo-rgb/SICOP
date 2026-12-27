@@ -125,6 +125,7 @@ export type CierreCaja = {
 };
 
 export type FilaCierreCaja = {
+    fecha: string;
     sede: Pick<Sede, 'id' | 'nombre' | 'ciudad'>;
     cierre: CierreCaja | null;
 };

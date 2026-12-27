@@ -95,10 +95,10 @@ test('un día con faltante no resta del total a consignar y se exporta en su pro
     acumular($otra, 50000);
 
     $this->actingAs(User::factory()->superAdmin()->create())
-        ->get(route('pos.cierres.index', ['fecha' => today()->subDay()->toDateString()]))
+        ->get(route('pos.cierres.index', ['hasta' => today()->subDay()->toDateString()]))
         ->assertInertia(fn (Assert $page) => $page->where('valorTotalAConsignar', 50000));
 
-    $lineas = collect(explode("\n", $this->get(route('pos.cierres.exportar', ['fecha' => today()->subDay()->toDateString()]))->streamedContent()))
+    $lineas = collect(explode("\n", $this->get(route('pos.cierres.exportar', ['hasta' => today()->subDay()->toDateString()]))->streamedContent()))
         ->map(fn (string $linea) => str_getcsv($linea, ';'));
     $fila = $lineas->first(fn (array $celdas) => ($celdas[1] ?? null) === $this->sede->nombre);
 
