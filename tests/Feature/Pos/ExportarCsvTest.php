@@ -177,7 +177,7 @@ test('el CSV de cierres trae el arqueo de cada sede y marca las que no cerraron'
         'cerrado_en' => '2026-10-15 17:45:00',
     ]);
 
-    $respuesta = $this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['fecha' => '2026-10-15']));
+    $respuesta = $this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['hasta' => '2026-10-15']));
 
     $respuesta->assertOk()->assertDownload('cierres-de-caja-2026-10-15.csv');
 
@@ -208,8 +208,8 @@ test('el CSV de cierres incluye una sede inactiva solo si cerró ese día', func
     $inactiva = Sede::factory()->create(['nombre' => 'Sede Zulia', 'es_activa' => false]);
     CierreCaja::factory()->cerrado()->for($inactiva)->create(['fecha' => '2026-10-15', 'valor_a_consignar' => 1000]);
 
-    $conCierre = leerCsv($this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['fecha' => '2026-10-15']))->streamedContent());
-    $sinCierre = leerCsv($this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['fecha' => '2026-10-16']))->streamedContent());
+    $conCierre = leerCsv($this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['hasta' => '2026-10-15']))->streamedContent());
+    $sinCierre = leerCsv($this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['hasta' => '2026-10-16']))->streamedContent());
 
     expect(collect($conCierre)->pluck(1)->all())->toContain('Sede Zulia')
         ->and(collect($sinCierre)->pluck(1)->all())->not->toContain('Sede Zulia');
@@ -219,7 +219,7 @@ test('el CSV de cierres incluye una sede inactiva solo si cerró ese día', func
 test('un día abierto con gastos se exporta como sin cerrar y sin cifras', function () {
     CierreCaja::factory()->for($this->sede)->create(['fecha' => '2026-10-15']);
 
-    $filas = leerCsv($this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['fecha' => '2026-10-15']))->streamedContent());
+    $filas = leerCsv($this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['hasta' => '2026-10-15']))->streamedContent());
 
     expect($filas[1][3])->toBe('Sin cerrar')->and($filas[1][17])->toBe('');
 });
@@ -229,7 +229,7 @@ test('solo el administrador exporta los cierres y la fecha debe ser válida', fu
     $usuarioSede = User::factory()->paraSede($this->sede)->create();
 
     $this->actingAs($usuarioSede)->get(route('pos.cierres.exportar'))->assertForbidden();
-    $this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['fecha' => 'ayer']))->assertSessionHasErrors('fecha');
+    $this->actingAs($this->gerente)->get(route('pos.cierres.exportar', ['hasta' => 'ayer']))->assertSessionHasErrors('hasta');
 
     auth()->logout();
     $this->get(route('pos.cierres.exportar'))->assertRedirect(route('login'));
