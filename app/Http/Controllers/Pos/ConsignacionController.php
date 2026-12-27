@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Pos;
 
 use App\Actions\Pos\CalcularSaldoConsignacion;
+use App\Actions\Pos\ComprimirArchivos;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pos\FiltrarVentasRequest;
 use App\Http\Requests\Pos\StoreConsignacionRequest;
 use App\Models\Consignacion;
 use App\Models\Sede;
@@ -14,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -83,5 +86,33 @@ class ConsignacionController extends Controller
         Gate::authorize('operar-sede', $consignacion->sede);
 
         return Storage::download($consignacion->ruta_soporte, $consignacion->nombre_soporte);
+    }
+
+    /**
+     * Descarga en un .zip los soportes de las consignaciones del filtro, por sede y fecha. Sin
+     * fechas, las más recientes, como las muestra la página.
+     */
+    public function zip(FiltrarVentasRequest $request, ComprimirArchivos $comprimirArchivos): BinaryFileResponse|RedirectResponse
+    {
+        $rango = $request->filled('desde') || $request->filled('hasta') ? $request->rango() : null;
+        $idsSedes = Sede::query()->visiblesPara($request->user())->pluck('id');
+
+        $consignaciones = Consignacion::query()
+            ->with('sede:id,nombre')
+            ->whereIn('sede_id', $request->sedeId() === null ? $idsSedes : $idsSedes->intersect([$request->sedeId()]))
+            ->when($rango, fn ($query) => $query->whereBetween('fecha_consignacion', $rango))
+            ->orderByDesc('fecha_consignacion')
+            ->orderByDesc('id')
+            ->limit(SaldoConsignacionController::REGISTROS_VISIBLES)
+            ->get();
+
+        return $comprimirArchivos->ejecutar(
+            'consignaciones'.($rango === null ? '' : '-'.implode('-a-', array_unique($rango))).'.zip',
+            $consignaciones->map(fn (Consignacion $consignacion) => [
+                'carpetas' => [$consignacion->sede->nombre, $consignacion->fecha_consignacion->toDateString()],
+                'nombre' => "consignacion-{$consignacion->id}-{$consignacion->nombre_soporte}",
+                'ruta' => $consignacion->ruta_soporte,
+            ]),
+        );
     }
 }

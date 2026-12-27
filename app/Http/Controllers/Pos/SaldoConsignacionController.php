@@ -18,7 +18,7 @@ class SaldoConsignacionController extends Controller
     /**
      * Días cerrados y consignaciones más recientes que muestra el detalle de una sede sin fechas.
      */
-    private const REGISTROS_VISIBLES = 90;
+    public const REGISTROS_VISIBLES = 90;
 
     /**
      * Muestra el efectivo acumulado de cada sede y lo ya consignado; de la sede elegida, sus
