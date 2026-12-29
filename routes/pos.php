@@ -43,6 +43,7 @@ Route::middleware(['auth', 'verified'])
             Route::post('sedes/{sede}/consignaciones', [ConsignacionController::class, 'store'])->name('sedes.consignaciones.store');
             Route::get('consignaciones/{consignacion}/soporte', [ConsignacionController::class, 'soporte'])->name('consignaciones.soporte');
             Route::get('cierres/{cierre}/pantallazo-fupa', [CierreCajaController::class, 'pantallazoFupa'])->name('cierres.pantallazo-fupa');
+            Route::get('cierres/{cierre}/asistencia', [CierreCajaController::class, 'asistencia'])->name('cierres.asistencia');
             Route::get('cierre/gastos/{gasto}/soporte', [GastoCajaController::class, 'soporte'])->name('cierre.gastos.soporte');
             Route::get('cursos/comprobantes/{comprobante}', [CursoController::class, 'comprobante'])->name('cursos.comprobantes.show');
         });

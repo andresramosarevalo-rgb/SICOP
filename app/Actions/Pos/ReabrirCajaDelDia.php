@@ -16,20 +16,20 @@ class ReabrirCajaDelDia
     /**
      * Reabre un día cerrado para corregirlo. Se descartan las cifras del arqueo, porque se vuelven
      * a calcular al cerrar de nuevo, y queda constancia de quién lo reabrió. Los gastos se conservan;
-     * el pantallazo de las FUPAs se borra porque se pide otra vez al cerrar.
+     * el pantallazo de las FUPAs y la asistencia se borran porque se piden otra vez al cerrar.
      */
     public function ejecutar(CierreCaja $cierre, User $usuario): CierreCaja
     {
-        $rutaPantallazo = null;
+        $rutasArchivos = [];
 
-        $cierre = DB::transaction(function () use ($cierre, $usuario, &$rutaPantallazo): CierreCaja {
+        $cierre = DB::transaction(function () use ($cierre, $usuario, &$rutasArchivos): CierreCaja {
             Sede::query()->whereKey($cierre->sede_id)->lockForUpdate()->first();
             $cierre->refresh();
 
             abort_unless($cierre->estaCerrado(), 403, 'El día no está cerrado.');
             abort_if($this->yaSeConsigno($cierre), 403, 'El efectivo de este día ya se consignó: elimine la consignación antes de reabrirlo.');
 
-            $rutaPantallazo = $cierre->ruta_pantallazo_fupa;
+            $rutasArchivos = array_filter([$cierre->ruta_pantallazo_fupa, $cierre->ruta_asistencia]);
 
             $cierre->update([
                 'estado' => EstadoCierre::Abierto,
@@ -50,6 +50,8 @@ class ReabrirCajaDelDia
                 'fupas_restantes' => null,
                 'ruta_pantallazo_fupa' => null,
                 'nombre_pantallazo_fupa' => null,
+                'ruta_asistencia' => null,
+                'nombre_asistencia' => null,
                 'justificacion' => null,
                 'cerrado_por' => null,
                 'cerrado_en' => null,
@@ -60,8 +62,8 @@ class ReabrirCajaDelDia
             return $cierre;
         });
 
-        if ($rutaPantallazo !== null) {
-            Storage::delete($rutaPantallazo);
+        if ($rutasArchivos !== []) {
+            Storage::delete($rutasArchivos);
         }
 
         return $cierre;

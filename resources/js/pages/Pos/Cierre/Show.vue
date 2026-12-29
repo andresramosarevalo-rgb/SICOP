@@ -285,6 +285,23 @@ function cambiarDia(fecha: string | number): void {
             </p>
         </section>
 
+        <section class="rv flex flex-col gap-3.5" style="--i: 4">
+            <h2 class="font-heading text-lg leading-[normal] font-bold">
+                Asistencia
+            </h2>
+            <p v-if="cierre?.nombre_asistencia" class="text-sm">
+                Archivo:
+                <a
+                    :href="pos.cierres.asistencia.url(cierre.id)"
+                    class="rounded-sm font-semibold text-success hover:underline"
+                    >{{ cierre.nombre_asistencia }}</a
+                >
+            </p>
+            <p v-else-if="!estaCerrado" class="text-sm text-muted-foreground">
+                Al cerrar el día adjunte el archivo de asistencia.
+            </p>
+        </section>
+
         <ResultadoArqueo v-if="cierre" :cierre="cierre" />
 
         <section

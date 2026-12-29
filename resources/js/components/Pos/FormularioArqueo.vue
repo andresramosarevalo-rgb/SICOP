@@ -64,6 +64,22 @@ defineProps<{
             />
             <InputError :message="errors.pantallazo_fupa" />
         </div>
+        <div class="flex min-w-[260px] basis-full flex-col gap-2">
+            <Label
+                for="asistencia"
+                class="text-sm leading-[normal] font-semibold"
+                >Asistencia (JPG, PNG, PDF o Excel)</Label
+            >
+            <Input
+                id="asistencia"
+                name="asistencia"
+                type="file"
+                accept=".jpg,.jpeg,.png,.pdf,.xlsx,.xls"
+                class="campo-sicop max-w-[420px] pt-3"
+                required
+            />
+            <InputError :message="errors.asistencia" />
+        </div>
         <Button
             :disabled="processing || cursosIncompletos > 0"
             class="boton-plano h-12 rounded-full px-[26px] text-[15px] font-bold hover:bg-primary"
