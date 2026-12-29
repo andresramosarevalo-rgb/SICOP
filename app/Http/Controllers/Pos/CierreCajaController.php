@@ -66,8 +66,8 @@ class CierreCajaController extends Controller
     }
 
     /**
-     * Cierra la caja del día con el arqueo de la sede y el pantallazo de las FUPAs, que queda en el
-     * disco privado.
+     * Cierra la caja del día con el arqueo de la sede, el pantallazo de las FUPAs y la asistencia,
+     * que quedan en el disco privado.
      */
     public function store(CerrarCajaRequest $request, Sede $sede, CerrarCajaDelDia $cerrarCaja): RedirectResponse
     {
@@ -79,11 +79,16 @@ class CierreCajaController extends Controller
             'ruta' => $archivo->store('pantallazos-fupa') ?: throw new RuntimeException('No se pudo guardar el pantallazo.'),
             'nombre' => $archivo->getClientOriginalName(),
         ];
+        $archivo = $request->file('asistencia');
+        $asistencia = [
+            'ruta' => $archivo->store('asistencias') ?: throw new RuntimeException('No se pudo guardar la asistencia.'),
+            'nombre' => $archivo->getClientOriginalName(),
+        ];
 
         try {
-            $cerrarCaja->ejecutar($sede, $fecha, $request->user(), $pantallazo);
+            $cerrarCaja->ejecutar($sede, $fecha, $request->user(), $pantallazo, $asistencia);
         } catch (Throwable $excepcion) {
-            Storage::delete($pantallazo['ruta']);
+            Storage::delete([$pantallazo['ruta'], $asistencia['ruta']]);
 
             throw $excepcion;
         }
@@ -102,6 +107,17 @@ class CierreCajaController extends Controller
         abort_if($cierre->ruta_pantallazo_fupa === null, 404);
 
         return Storage::download($cierre->ruta_pantallazo_fupa, $cierre->nombre_pantallazo_fupa);
+    }
+
+    /**
+     * Entrega el archivo de asistencia del cierre a quien opera la sede.
+     */
+    public function asistencia(CierreCaja $cierre): StreamedResponse
+    {
+        Gate::authorize('operar-sede', $cierre->sede);
+        abort_if($cierre->ruta_asistencia === null, 404);
+
+        return Storage::download($cierre->ruta_asistencia, $cierre->nombre_asistencia);
     }
 
     /**

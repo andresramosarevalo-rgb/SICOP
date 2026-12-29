@@ -109,6 +109,7 @@ export type GastoCaja = {
 export type CierreCaja = {
     id: number;
     nombre_pantallazo_fupa: string | null;
+    nombre_asistencia: string | null;
     valor_efectivo_esperado: string;
     valor_efectivo_contado: string;
     valor_diferencia_efectivo: string;
