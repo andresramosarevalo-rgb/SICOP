@@ -280,8 +280,17 @@ function cambiarDia(fecha: string | number): void {
                     >{{ cierre.nombre_pantallazo_fupa }}</a
                 >
             </p>
-            <p v-else-if="!estaCerrado" class="text-sm text-muted-foreground">
-                Al cerrar el día adjunte el pantallazo de las FUPAs.
+            <p v-if="cierre?.nombre_asistencia" class="text-sm">
+                Asistencia:
+                <a
+                    :href="pos.cierres.asistencia.url(cierre.id)"
+                    class="rounded-sm font-semibold text-success hover:underline"
+                    >{{ cierre.nombre_asistencia }}</a
+                >
+            </p>
+            <p v-if="!estaCerrado" class="text-sm text-muted-foreground">
+                Al cerrar el día adjunte el pantallazo de las FUPAs y la
+                asistencia.
             </p>
         </section>
 

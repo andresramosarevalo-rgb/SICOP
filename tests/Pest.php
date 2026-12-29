@@ -140,7 +140,7 @@ function datosCurso(array $sobrescribir = []): array
 }
 
 /**
- * Datos para cerrar la caja de hoy, con el pantallazo de las FUPAs que se exige.
+ * Datos para cerrar la caja de hoy, con el pantallazo de las FUPAs y la asistencia que se exigen.
  *
  * @param  array<string, mixed>  $sobrescribir
  * @return array<string, mixed>
@@ -150,6 +150,7 @@ function datosCierre(array $sobrescribir = []): array
     return [
         'fecha' => today()->toDateString(),
         'pantallazo_fupa' => UploadedFile::fake()->image('fupas.png'),
+        'asistencia' => UploadedFile::fake()->image('asistencia.png'),
         ...$sobrescribir,
     ];
 }

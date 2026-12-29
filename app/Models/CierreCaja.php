@@ -40,6 +40,8 @@ use Illuminate\Support\Collection;
  * @property int|null $fupas_restantes FUPAs que quedan para el día siguiente: las del inicio del día menos los cursos del día.
  * @property string|null $ruta_pantallazo_fupa
  * @property string|null $nombre_pantallazo_fupa
+ * @property string|null $ruta_asistencia
+ * @property string|null $nombre_asistencia
  * @property string|null $justificacion
  * @property int|null $cerrado_por
  * @property Carbon|null $cerrado_en
@@ -53,7 +55,7 @@ use Illuminate\Support\Collection;
     'valor_gastos', 'valor_efectivo_esperado', 'valor_efectivo_contado', 'valor_diferencia_efectivo',
     'valor_ventas_datafono', 'valor_reportado_datafono', 'valor_diferencia_datafono', 'valor_ventas_qr',
     'valor_reportado_qr', 'valor_diferencia_qr', 'valor_a_consignar', 'fupas_restantes', 'ruta_pantallazo_fupa',
-    'nombre_pantallazo_fupa', 'justificacion', 'cerrado_por',
+    'nombre_pantallazo_fupa', 'ruta_asistencia', 'nombre_asistencia', 'justificacion', 'cerrado_por',
     'cerrado_en', 'reabierto_por', 'reabierto_en',
 ])]
 class CierreCaja extends Model
