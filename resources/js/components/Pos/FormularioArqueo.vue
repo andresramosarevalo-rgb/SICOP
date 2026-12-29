@@ -48,37 +48,48 @@ defineProps<{
         v-slot="{ errors, processing }"
     >
         <input type="hidden" name="fecha" :value="fecha" />
-        <div class="flex min-w-[260px] basis-full flex-col gap-2">
-            <Label
-                for="pantallazo_fupa"
-                class="text-sm leading-[normal] font-semibold"
-                >Pantallazo de las FUPAs (JPG, PNG o PDF)</Label
-            >
-            <Input
-                id="pantallazo_fupa"
-                name="pantallazo_fupa"
-                type="file"
-                accept=".jpg,.jpeg,.png,.pdf"
-                class="campo-sicop max-w-[420px] pt-3"
-                required
-            />
-            <InputError :message="errors.pantallazo_fupa" />
-        </div>
-        <div class="flex min-w-[260px] basis-full flex-col gap-2">
-            <Label
-                for="asistencia"
-                class="text-sm leading-[normal] font-semibold"
-                >Asistencia (JPG, PNG, PDF o Excel)</Label
-            >
-            <Input
-                id="asistencia"
-                name="asistencia"
-                type="file"
-                accept=".jpg,.jpeg,.png,.pdf,.xlsx,.xls"
-                class="campo-sicop max-w-[420px] pt-3"
-                required
-            />
-            <InputError :message="errors.asistencia" />
+        <p class="basis-full text-sm text-muted-foreground">
+            Adjunte el pantallazo de las FUPAs y la asistencia del día.
+        </p>
+        <div class="grid basis-full gap-6 sm:grid-cols-2">
+            <div class="flex min-w-0 flex-col gap-2">
+                <h3 class="font-heading text-base leading-[normal] font-bold">
+                    FUPAs
+                </h3>
+                <Label
+                    for="pantallazo_fupa"
+                    class="text-sm leading-[normal] font-semibold"
+                    >Pantallazo (JPG, PNG o PDF)</Label
+                >
+                <Input
+                    id="pantallazo_fupa"
+                    name="pantallazo_fupa"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    class="campo-sicop pt-3"
+                    required
+                />
+                <InputError :message="errors.pantallazo_fupa" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+                <h3 class="font-heading text-base leading-[normal] font-bold">
+                    Asistencia
+                </h3>
+                <Label
+                    for="asistencia"
+                    class="text-sm leading-[normal] font-semibold"
+                    >Archivo (JPG, PNG, PDF o Excel)</Label
+                >
+                <Input
+                    id="asistencia"
+                    name="asistencia"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.pdf,.xlsx,.xls"
+                    class="campo-sicop pt-3"
+                    required
+                />
+                <InputError :message="errors.asistencia" />
+            </div>
         </div>
         <Button
             :disabled="processing || cursosIncompletos > 0"
